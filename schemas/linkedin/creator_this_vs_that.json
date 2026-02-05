@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LinkedInCreatorThisVsThat",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_item_id",
+    "format",
+    "core_contrast",
+    "variations",
+    "generation_notes"
+  ],
+  "properties": {
+    "source_item_id": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "thisvsthat"
+      ]
+    },
+    "core_contrast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side_a",
+        "side_b",
+        "real_gap"
+      ],
+      "properties": {
+        "side_a": {
+          "type": "string"
+        },
+        "side_b": {
+          "type": "string"
+        },
+        "real_gap": {
+          "type": "string"
+        }
+      }
+    },
+    "variations": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variation_id",
+          "hook_style",
+          "post_text",
+          "hook_line",
+          "contrast_pairs",
+          "word_count",
+          "punchline",
+          "cta_line",
+          "predicted_engagement_driver"
+        ],
+        "properties": {
+          "variation_id": {
+            "type": "string"
+          },
+          "hook_style": {
+            "type": "string"
+          },
+          "post_text": {
+            "type": "string"
+          },
+          "hook_line": {
+            "type": "string"
+          },
+          "contrast_pairs": {
+            "type": "integer"
+          },
+          "word_count": {
+            "type": "integer"
+          },
+          "punchline": {
+            "type": "string"
+          },
+          "cta_line": {
+            "type": "string"
+          },
+          "predicted_engagement_driver": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "generation_notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "voice_match_confidence",
+        "parallel_structure_score",
+        "strongest_variation",
+        "rationale"
+      ],
+      "properties": {
+        "voice_match_confidence": {
+          "type": "integer"
+        },
+        "parallel_structure_score": {
+          "type": "integer"
+        },
+        "strongest_variation": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

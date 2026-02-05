@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LinkedInCreatorStoryLesson",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_item_id",
+    "format",
+    "core_story",
+    "variations",
+    "generation_notes"
+  ],
+  "properties": {
+    "source_item_id": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "storylesson"
+      ]
+    },
+    "core_story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene",
+        "tension",
+        "turning_point",
+        "lesson"
+      ],
+      "properties": {
+        "scene": {
+          "type": "string"
+        },
+        "tension": {
+          "type": "string"
+        },
+        "turning_point": {
+          "type": "string"
+        },
+        "lesson": {
+          "type": "string"
+        }
+      }
+    },
+    "variations": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variation_id",
+          "hook_style",
+          "post_text",
+          "hook_line",
+          "word_count",
+          "turning_point_line",
+          "cta_line",
+          "predicted_engagement_driver"
+        ],
+        "properties": {
+          "variation_id": {
+            "type": "string"
+          },
+          "hook_style": {
+            "type": "string"
+          },
+          "post_text": {
+            "type": "string"
+          },
+          "hook_line": {
+            "type": "string"
+          },
+          "word_count": {
+            "type": "integer"
+          },
+          "turning_point_line": {
+            "type": "string"
+          },
+          "cta_line": {
+            "type": "string"
+          },
+          "predicted_engagement_driver": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "generation_notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "voice_match_confidence",
+        "story_authenticity",
+        "strongest_variation",
+        "rationale"
+      ],
+      "properties": {
+        "voice_match_confidence": {
+          "type": "integer"
+        },
+        "story_authenticity": {
+          "type": "integer"
+        },
+        "strongest_variation": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

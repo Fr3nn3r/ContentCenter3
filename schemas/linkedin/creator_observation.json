@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LinkedInCreatorObservation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_item_id",
+    "format",
+    "core_observation",
+    "variations",
+    "generation_notes"
+  ],
+  "properties": {
+    "source_item_id": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "observation"
+      ]
+    },
+    "core_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pattern",
+        "why_it_happens",
+        "reframe"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "why_it_happens": {
+          "type": "string"
+        },
+        "reframe": {
+          "type": "string"
+        }
+      }
+    },
+    "variations": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variation_id",
+          "hook_style",
+          "post_text",
+          "hook_line",
+          "word_count",
+          "empathy_line",
+          "cta_line",
+          "predicted_engagement_driver"
+        ],
+        "properties": {
+          "variation_id": {
+            "type": "string"
+          },
+          "hook_style": {
+            "type": "string"
+          },
+          "post_text": {
+            "type": "string"
+          },
+          "hook_line": {
+            "type": "string"
+          },
+          "word_count": {
+            "type": "integer"
+          },
+          "empathy_line": {
+            "type": "string"
+          },
+          "cta_line": {
+            "type": "string"
+          },
+          "predicted_engagement_driver": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "generation_notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "voice_match_confidence",
+        "empathy_authenticity",
+        "strongest_variation",
+        "rationale"
+      ],
+      "properties": {
+        "voice_match_confidence": {
+          "type": "integer"
+        },
+        "empathy_authenticity": {
+          "type": "integer"
+        },
+        "strongest_variation": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

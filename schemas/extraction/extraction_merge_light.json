@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExtractionMergeLight",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "inventory",
+    "duplicate_flags"
+  ],
+  "properties": {
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hooks",
+        "quotable_lines",
+        "stories",
+        "frameworks",
+        "positions",
+        "ideas",
+        "explanations",
+        "distinctions",
+        "debates",
+        "open_questions",
+        "problem_solutions",
+        "data_points",
+        "before_afters",
+        "lessons",
+        "tactical_advice",
+        "analogies",
+        "questions"
+      ],
+      "properties": {
+        "hooks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "quotable_lines": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "stories": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "ideas": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "explanations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "distinctions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "debates": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "problem_solutions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "data_points": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "before_afters": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "lessons": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "tactical_advice": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "analogies": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "duplicate_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "merge_notes": {
+      "type": "string"
+    }
+  }
+}

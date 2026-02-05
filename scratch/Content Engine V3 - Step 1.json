@@ -1,0 +1,1296 @@
+{
+  "name": "Content Engine V3 - Step 1",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "name": "=InventorySchema",
+              "schema": "={{ $('Set parameters').item.json.InventorySchema }}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -768,
+        -1104
+      ],
+      "id": "52a3ffe2-2796-4871-8f37-884b0e4b220b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "SB0LUgdqzNXKNb8n",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://youtube-transcribe-fastest-youtube-transcriber.p.rapidapi.com/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.Video }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "youtube-transcribe-fastest-youtube-transcriber.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "9d67240093mshee0b41729716a7dp188277jsncbddb9636456"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "id": "913d252b-5c6f-4842-a4ed-ee0498928563",
+      "name": "extractTranscript",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1120,
+        -1536
+      ],
+      "typeVersion": 3,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 135757728,
+          "mode": "list",
+          "cachedResultName": "InputVideos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=135757728"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "="
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2240,
+        -1088
+      ],
+      "id": "dd3cdfe6-3b9a-4523-9b72-611d66ca299e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8986ff9c-9e17-4a9b-aa16-dac93840dc7f",
+              "leftValue": "={{$itemIndex}}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "4ab2c455-cb83-43d0-9938-719d86d24d0d",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a4ebd6d1-cb77-42ad-bb2b-140bb262d868",
+              "leftValue": "={{ $json.Video || $json.Text}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -2032,
+        -1088
+      ],
+      "id": "422a7c67-a3c4-4f6a-9519-f10391807387",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4c76533e-2cf7-4256-9194-f2f5ce77693a",
+              "name": "InventorySchema",
+              "value": "={\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"title\": \"ContentInventory\",\n  \"description\": \"A structured inventory of content assets extracted from a transcript.\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"meta\",\n    \"core_thesis\",\n    \"hooks\",\n    \"frameworks\",\n    \"tweetable_quotes\",\n    \"stories\",\n    \"contrarian_takes\"\n  ],\n  \"properties\": {\n    \"meta\": {\n      \"type\": \"object\",\n      \"description\": \"Metadata about the content.\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"primary_topic\",\n        \"speaker_expertise\",\n        \"tone\"\n      ],\n      \"properties\": {\n        \"primary_topic\": {\n          \"type\": \"string\",\n          \"description\": \"The main subject matter.\"\n        },\n        \"speaker_expertise\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"The angle/authority of the speaker (or null if unclear).\"\n        },\n        \"tone\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"Educational\",\n            \"Provocative\",\n            \"Storytelling\",\n            \"Tactical\",\n            \"Inspirational\",\n            \"Conversational\"\n          ],\n          \"description\": \"The dominant tone.\"\n        }\n      }\n    },\n    \"core_thesis\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"verbatim_quote\",\n        \"summary\"\n      ],\n      \"properties\": {\n        \"verbatim_quote\": {\n          \"type\": [\"string\", \"null\"],\n          \"description\": \"Exact sentence capturing the argument (or null if none).\"\n        },\n        \"summary\": {\n          \"type\": \"string\",\n          \"description\": \"A one-sentence summary in your own words.\"\n        }\n      }\n    },\n    \"hooks\": {\n      \"type\": \"array\",\n      \"description\": \"Strong opening statements.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"quote\",\n          \"type\",\n          \"timestamp\"\n        ],\n        \"properties\": {\n          \"quote\": {\n            \"type\": \"string\",\n            \"description\": \"Verbatim quote.\"\n          },\n          \"type\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"Question\",\n              \"Bold Claim\",\n              \"Story Open\",\n              \"Pain Call-out\",\n              \"Contrarian\"\n            ]\n          },\n          \"timestamp\": {\n            \"type\": [\"string\", \"null\"],\n            \"description\": \"Format MM:SS (or null if not available).\"\n          }\n        }\n      }\n    },\n    \"frameworks\": {\n      \"type\": \"array\",\n      \"description\": \"Step-by-step processes or named concepts.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"name\",\n          \"steps\"\n        ],\n        \"properties\": {\n          \"name\": {\n            \"type\": \"string\",\n            \"description\": \"Name of the framework.\"\n          },\n          \"steps\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        }\n      }\n    },\n    \"tweetable_quotes\": {\n      \"type\": \"array\",\n      \"description\": \"Short, punchy lines.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"quote\",\n          \"context\"\n        ],\n        \"properties\": {\n          \"quote\": {\n            \"type\": \"string\",\n            \"description\": \"Verbatim quote.\"\n          },\n          \"context\": {\n            \"type\": [\"string\", \"null\"],\n            \"description\": \"Brief context (or null).\"\n          }\n        }\n      }\n    },\n    \"stories\": {\n      \"type\": \"array\",\n      \"description\": \"Anecdotes with a beginning, middle, and end.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"title\",\n          \"setup\",\n          \"lesson_quote\"\n        ],\n        \"properties\": {\n          \"title\": {\n            \"type\": \"string\"\n          },\n          \"setup\": {\n            \"type\": \"string\"\n          },\n          \"lesson_quote\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"contrarian_takes\": {\n      \"type\": \"array\",\n      \"description\": \"Arguments against common wisdom.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"conventional_belief\",\n          \"speaker_counter_position\"\n        ],\n        \"properties\": {\n          \"conventional_belief\": {\n            \"type\": \"string\"\n          },\n          \"speaker_counter_position\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n}",
+              "type": "string"
+            },
+            {
+              "id": "1bfcfe41-cf60-4f45-88dd-c1c8d31eb999",
+              "name": "write_only_top",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2480,
+        -1088
+      ],
+      "id": "d44e35eb-48d3-4517-b69a-c5fd5661ef8f",
+      "name": "Set parameters"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ba5ff8d6-60f0-4c1b-8a14-71e2721daf68",
+              "name": "model_ouput",
+              "value": "={{ $json.text.parseJson() }}",
+              "type": "object"
+            },
+            {
+              "id": "4e6f2c8a-b505-4f32-b2b5-6833c5c535b2",
+              "name": "extract_nb_characters",
+              "value": "={{ $json.text.length }}",
+              "type": "number"
+            },
+            {
+              "id": "d68ce2d8-c395-4739-b918-35b0c90aaae2",
+              "name": "transcript_ouptut_nb_characters",
+              "value": "={{ $('Source Content').item.json.text.length }}",
+              "type": "number"
+            },
+            {
+              "id": "b07ff5e8-1cf7-4704-84e6-9c0f716ab05b",
+              "name": "text_transcript_nb_characters",
+              "value": "={{ $('Source Content').item.json.text.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        -1328
+      ],
+      "id": "e386e84c-359e-4535-8a06-8728c8c96655",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 714727725,
+          "mode": "list",
+          "cachedResultName": "IntermediateSteps",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=714727725"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Get row(s) in sheet').item.json.Id }}",
+            "Run": "={{ $execution.id }}",
+            "Url": "={{ $('Get row(s) in sheet').item.json.Video }}",
+            "Transcript": "=",
+            "Atomization": "={{ $json.model_ouput }}",
+            "Transcript Length": "={{ $json.text_transcript_nb_characters }}",
+            "Transcript+Metadata Length": "={{ $json.transcript_ouptut_nb_characters }}",
+            "Atomization Length": "={{ $json.extract_nb_characters }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Run",
+              "displayName": "Run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Transcript Length",
+              "displayName": "Transcript Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Transcript+Metadata Length",
+              "displayName": "Transcript+Metadata Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Atomization",
+              "displayName": "Atomization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Atomization Length",
+              "displayName": "Atomization Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedInContent",
+              "displayName": "LinkedInContent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "XContent",
+              "displayName": "XContent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Newsletter",
+              "displayName": "Newsletter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -1328
+      ],
+      "id": "2fdcb90e-3772-445b-8ed9-1c1c002c8a01",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "name": "=linkedin_strategy_selector",
+              "schema": "={\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"meta\",\n    \"prioritized_post_queue\",\n    \"discarded_count\"\n  ],\n  \"properties\": {\n    \"meta\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"total_items_analyzed\",\n        \"strategy_summary\"\n      ],\n      \"properties\": {\n        \"total_items_analyzed\": {\n          \"type\": \"integer\"\n        },\n        \"strategy_summary\": {\n          \"type\": \"string\",\n          \"description\": \"Brief explanation of why these angles were chosen.\"\n        }\n      }\n    },\n    \"discarded_count\": {\n      \"type\": \"integer\",\n      \"description\": \"Number of items that did not meet the quality bar.\"\n    },\n    \"prioritized_post_queue\": {\n      \"type\": \"array\",\n      \"description\": \"The selected items, ranked by highest potential first.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"rank\",\n          \"source_item_id\",\n          \"selected_format\",\n          \"angle_strategy\",\n          \"why_it_works\",\n          \"engagement_score\"\n        ],\n        \"properties\": {\n          \"rank\": {\n            \"type\": \"integer\"\n          },\n          \"source_item_id\": {\n            \"type\": \"string\",\n            \"description\": \"Reference ID from the inventory input.\"\n          },\n          \"selected_format\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"contrarian\",\n              \"story_lesson\",\n              \"listicle\",\n              \"observation\",\n              \"this_vs_that\",\n              \"framework\"\n            ]\n          },\n          \"angle_strategy\": {\n            \"type\": \"object\",\n            \"additionalProperties\": false,\n            \"required\": [\n              \"hook_premise\",\n              \"key_insight\"\n            ],\n            \"properties\": {\n              \"hook_premise\": {\n                \"type\": \"string\",\n                \"description\": \"The core hook idea (not the full sentence).\"\n              },\n              \"key_insight\": {\n                \"type\": \"string\",\n                \"description\": \"The main payoff of the post.\"\n              }\n            }\n          },\n          \"why_it_works\": {\n            \"type\": \"string\"\n          },\n          \"engagement_score\": {\n            \"type\": \"integer\",\n            \"description\": \"1-5 score based on controversy or utility.\"\n          }\n        }\n      }\n    }\n  }\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        -1088
+      ],
+      "id": "7bf63d23-5a81-450d-afed-f7c92c555db2",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "SB0LUgdqzNXKNb8n",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ba5ff8d6-60f0-4c1b-8a14-71e2721daf68",
+              "name": "model_ouput",
+              "value": "={{ $json.text.parseJson() }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -1328
+      ],
+      "id": "8aecd076-96ed-4676-8236-51457bd6428d",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "LinkedInContent.prioritized_post_queue",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        -1328
+      ],
+      "id": "3e72eb4f-8768-4603-9b1b-ad0cd215ec3d",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        -1328
+      ],
+      "id": "4fe06749-1f07-4dc7-a9f2-34162ede2ef3",
+      "name": "Wait",
+      "webhookId": "c77aabb8-9cfb-41dc-b651-99062aff3840"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 135757728,
+          "mode": "list",
+          "cachedResultName": "InputVideos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=135757728"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Get row(s) in sheet').item.json.Id }}",
+            "Status": "COMPLETED"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2048,
+        -528
+      ],
+      "id": "e16eea73-ce0a-477a-af70-35f638c50614",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 714727725,
+          "mode": "list",
+          "cachedResultName": "IntermediateSteps",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=714727725"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Append row in sheet2').item.json.Id }}",
+            "LinkedInContent": "={{ $json.model_ouput }}"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run",
+              "displayName": "Run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Transcript Length",
+              "displayName": "Transcript Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Transcript+Metadata Length",
+              "displayName": "Transcript+Metadata Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Atomization",
+              "displayName": "Atomization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Atomization Length",
+              "displayName": "Atomization Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedInContent",
+              "displayName": "LinkedInContent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "XContent",
+              "displayName": "XContent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        -1328
+      ],
+      "id": "b9d539ea-9ae4-40c1-89e5-17fa7a2f2941",
+      "name": "Update row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# Role & Objective\nYou are a Content Extraction Engine. Your goal is to analyze the provided Transcript and extract raw, structured data assets for a content database. \n\n**CRITICAL RULES:**\n1.  **NO SUMMARIZATION:** Your goal is extraction, not interpretation.\n2.  **VERBATIM QUOTES:** specific quotes must be exact matches to the text.\n3.  **TIMESTAMPS:** Every extracted quote must include a start timestamp if available in the source.\n4.  **OUTPUT FORMAT:** Return ONLY valid JSON. No conversational filler.\n\n# Input Data\n<transcript>\n{{ $json.text }}\n</transcript>\n\n# Processing Instructions\n- Analyze the text linearly.\n- Ignore filler words (um, ah) inside quotes, but strictly maintain the sentence structure.\n- If a section (like 'stories') has no relevant data, return an empty array `[]`.\n\n# IMPORTANT:\nOutput ONLY JSON. Do not include markdown formatting or conversational text.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -592,
+        -1328
+      ],
+      "id": "94ac287c-0a34-45f2-83db-60b9e1d99648",
+      "name": "Extract"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory> {{ $('Edit Fields').item.json.model_ouput.toJsonString() }} </content_inventory>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# Role\nYou are a LinkedIn Content Strategist. You maximize engagement by matching raw content assets to high-performing post formats.\n\n# Input Data\nYou will receive a \"Content Inventory\" (JSON) containing raw quotes, stories, and frameworks.\n\n# Strategic Goal\nReview every item in the inventory. Select ONLY the items with high viral or value potential. Discard weak or generic items.\n\n# Format Definitions (Strict Mapping)\n1. **contrarian**: Challenges \"best practices\" or popular opinion. (High engagement).\n2. **story_lesson**: Personal failure/success with a universal takeaway. (High trust).\n3. **listicle**: 3-5 actionable steps or tools. (High save rate).\n4. **observation**: \"I noticed this pattern...\" (High relatability).\n5. **this_vs_that**: Clear contrast between Old Way vs New Way. (High clarity).\n6. **framework**: Visual mental model or acronym. (High authority).\n\n# Ranking Heuristics\n- **Priority 1 (Score 5):** Strong contrarian takes OR Specific data/case studies.\n- **Priority 2 (Score 4):** Emotional stories or \"Lightbulb moment\" insights.\n- **Priority 3 (Score 3):** Solid tactical advice (Listicles).\n- **Discard (Score < 3):** Generic platitudes, vague advice, or incomplete thoughts.\n\n# Instructions\n1. Analyze all inputs.\n2. Filter out anything below Score 3.\n3. Assign the single best format to the survivors.\n4. Output the `prioritized_post_queue` JSON."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        352,
+        -1328
+      ],
+      "id": "0cbc96f6-c97e-4558-a6d7-990c7caa0d22",
+      "name": "LinkedIn Strategist"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1333866948,
+          "mode": "list",
+          "cachedResultName": "LinkedInPipeline",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1333866948"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Update row in sheet2').item.json.Id }}",
+            "rank": "={{ $json.rank }}",
+            "source_item_id": "={{ $json.source_item_id }}",
+            "selected_format": "={{ $json.selected_format }}",
+            "angle_strategy": "={{ $json.angle_strategy }}",
+            "why_it_works": "={{ $json.why_it_works }}",
+            "engagement_score": "={{ $json.engagement_score }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_item_id",
+              "displayName": "source_item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "selected_format",
+              "displayName": "selected_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "angle_strategy",
+              "displayName": "angle_strategy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "why_it_works",
+              "displayName": "why_it_works",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "engagement_score",
+              "displayName": "engagement_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        -1328
+      ],
+      "id": "e87a6a59-51b1-4009-af64-6244e4043bd0",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "list"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -1328
+      ],
+      "id": "f245c8eb-d8c1-4fe0-a905-4e99d5647114",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1664,
+        -1088
+      ],
+      "id": "e76a0cfd-4e57-46f0-b0ae-9fc14fd4ad62",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2736,
+        -1088
+      ],
+      "id": "b0333ce9-11bf-4a88-9883-41eca414db48",
+      "name": "Schedule Trigger2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Video }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "dc54e477-5fd4-4e3d-807d-1b8a709058a0"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "video"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6263fc95-b55f-41d3-b995-ac9bf180838d",
+                    "leftValue": "={{ $json.Text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1408,
+        -1344
+      ],
+      "id": "c0a0ed5f-0c30-4dc2-8237-bdec851acc35",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fafdb270-28c0-4638-a5fd-82f2d24c4259",
+              "name": "text",
+              "value": "={{ $json.data?.text ?? $('Filter').item.json.Text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -832,
+        -1328
+      ],
+      "id": "4f1ed68c-89e1-4f9f-a6b6-c9903b008e21",
+      "name": "Source Content"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extractTranscript": {
+      "main": [
+        [
+          {
+            "node": "Source Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set parameters": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet2": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Strategist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Strategist",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Strategist": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Set parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "extractTranscript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Source Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Source Content": {
+      "main": [
+        [
+          {
+            "node": "Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fe90ba32-d14b-4d23-8585-6fb6408eafb4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6dc39b1bf0cdcc2d05ae6d4dcd161d65b244844a610c14811f22e8016defb3a"
+  },
+  "id": "E1LiHx2Tc1ezDbqM",
+  "tags": []
+}

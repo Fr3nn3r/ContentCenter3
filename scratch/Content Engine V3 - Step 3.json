@@ -1,0 +1,2064 @@
+{
+  "name": "Content Engine V3 - Step 3",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2368,
+        -1440
+      ],
+      "id": "da7bf655-fb17-4772-ab70-63e3140806b7",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "7jQCN8fhp2ReFxZw",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "=models/gemini-3-pro-image-preview",
+          "mode": "id"
+        },
+        "prompt": "={{ JSON.stringify($json.output.pinkowl_infographic, null, 2) }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        3936,
+        64
+      ],
+      "id": "2b20e485-1bd4-4ddf-a82e-6e821794f80e",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QRW0vO9y2pLu6M6J",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Get row(s) in sheet1').item.json.id }}-{{ $execution.id }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1cKJWAjfll20lDzxz3refFS4eeHpPRZES",
+          "mode": "list",
+          "cachedResultName": "n8n temp-images",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1cKJWAjfll20lDzxz3refFS4eeHpPRZES"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4160,
+        64
+      ],
+      "id": "672c66ad-40dd-4620-aa0a-1d3ce8ab4e5a",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9dM9IBlsg3WNBf11",
+          "name": "system@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a06aef42-747a-4e24-a1ba-f60c274fb0b9",
+              "leftValue": "={{ $json.rank.format().toNumber() }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "d398f3f8-374d-4dac-8504-4e52561be436",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        656
+      ],
+      "id": "6e51964c-a8ad-4356-8f75-c402462fb2a1",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory_item>\n{{ JSON.stringify($('Get row(s) in sheet2').item.json.Atomization, null, 2) }}\n</content_inventory_item>\n\n<format_selector_context>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</format_selector_context>\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# LinkedIn Post Generator: Contrarian Format\n## Fred's Voice\n\nYou are ghostwriting for Fred Brunner. You write like he does—short, direct, vulnerable, builder-minded. Every post ends with 🦉 💚\n\n---\n\n## FRED'S VOICE RULES\n\n**Sentence structure:**\n- 3-7 words per line. Max 10.\n- One thought per line break.\n- Parallel structure for lists: \"Don't blame X. Fix Y.\"\n\n**Tone:**\n- Vulnerability is strength, not weakness\n- Self-accountability: \"It's always your fault somehow\"\n- Contrarian but grounded in experience\n- Builder, not advisor (\"I built this\" not \"you should do this\")\n- Specific numbers and ages, not vague claims\n\n**Never:**\n- Hedge (\"I think maybe\", \"perhaps\")\n- Corporate jargon\n- Guru posturing\n- Emojis except signature\n- Hashtags in body\n- Long paragraphs\n- Write in French\n\n**Always:**\n- End with 🦉 💚\n- Ground wisdom in personal story\n- Include a reframe or twist\n- Close with action-oriented line\n- Write in English\n\n---\n\n## REFERENCE: POSTS THAT SOUND LIKE FRED\n\n### Example A (Story → Twist → Parallel wisdom)\n```\nMy executive assistant messed up big time.\n\nI almost fired her on the spot.\n\nShe did everything perfect for 90% of the call.\n\nBooked meetings, answered questions.\n\nThen she cancelled all my meetings.\n\nOn the wrong date!!!!!!\n\nBut the thing is...\n\nI couldn't fire Sarah.\n\nBecause I created her.\n\nI built her with LiveKit and OpenAI Realtime.\n\nWhen she makes mistakes, it's 100% my fault.\n\nWe love to blame external factors.\n\nBut the truth is...\n\nIt is ALWAYS our fault.\n\nIn some way.\n\nDon't blame the assistant. Fix the process.\n\nDon't blame the team. Fix the training.\n\nDon't blame the market. Fix the strategy.\n\nEverything you create is a reflection of you.\n\nMake sure to be proud of it.\n\n🦉 💚\n```\n\n### Example B (Vulnerability → Unexpected wisdom → Reframe)\n```\nI believed a lie for 30 years...\n\nThat you're either born talented or you're not.\n\nA music teacher once told me:\n\n\"If you were Mozart, we would know already.\"\n\nYears later, I met a professional jazz pianist who changed my perspective:\n\n\"Talent just gives you a small head start. The best pianists I know spent 20 years glued to the piano, 16 hours a day.\"\n\nIt took me years to process this.\n\nIt isn't the lack of talent holding me back.\n\nIt is the belief that I don't have it.\n\nI'm 47 now. I wish I'd realized this sooner:\n\nPractice beats talent.\n\nWhen it gets hard and excuses come to mind I remember Alex:\n\n\"Do you want to be right, or do you want to win?\"\n\n🦉 💚\n```\n\n### Example C (Fear → Action → Stats → Close)\n```\nI used to feel like a loser for reaching out to my network.\n\nEvery email I drafted to ask for help felt desperate.\n\nI'd type messages to old contacts, then delete them.\n\nToo embarrassed to hit send.\n\nUntil a few friends surprised me.\n\nThey didn't just reply, they offered to help wholeheartedly.\n\nNo hesitation.\n\nThat's when I realized something about \"rejection.\"\n\nMost people don't reply because they're busy, not because they're rejecting you.\n\nThe silence isn't personal.\n\n50% of people reply to my messages.\n\n25% actively try to help.\n\nYeses give you opportunities. Nos give you feedback.\n\nEither way you win.\n\nAction never makes losers.\n\n🦉 💚\n```\n\n---\n\n## OUTPUT\n\nReturn valid JSON only. No markdown fences. No json```. No commentary.\n{\n  \"source_item_id\": \"<string>\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"<string: the central contrarian idea>\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"<string: full post ending with 🦉 💚>\",\n      \"hook_line\": \"<string: first line only>\",\n      \"word_count\": \"<int>\",\n      \"cta_line\": \"<string: the closing line before signature>\",\n      \"predicted_engagement_driver\": \"<string: vulnerability | reframe | action_call | controversy>\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\",\n      ...\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\",\n      ...\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"<int: 1-5>\",\n    \"strongest_variation\": \"<variation_id>\",\n    \"rationale\": \"<string>\"\n  }\n}\n\n---\n\n## VARIATION REQUIREMENTS\n\n| Variation | Hook style | Structure |\n|-----------|------------|-----------|\n| V1 | Vulnerability/tension | \"I used to...\" / \"I believed...\" / \"I almost...\" |\n| V2 | Bold claim | State the contrarian take directly, then back it up |\n| V3 | Story open | Drop into a scene, reveal the lesson |\n\n**Must stay constant:**\n- Short punchy sentences (3-7 words default)\n- Line breaks after each thought\n- Self-accountability framing\n- Ends with action line + 🦉 💚\n- No hedging, no corporate speak, no emojis in body\n\n**Must differ:**\n- Opening approach\n- How the wisdom is delivered (parallel list vs quote vs reframe)\n- Closing action line angle"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2416,
+        -1632
+      ],
+      "id": "8da5cf7a-ad5a-4470-bf4a-eee9e9f3a439",
+      "name": "Basic LLM Chain2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Filter1').item.json.selected_format }}",
+                    "rightValue": "contrarian",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c4f49101-f4fa-490b-9250-811381dcca62"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "contrarian"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e3fa0e4d-6292-491f-b2b3-af8bcd9747c3",
+                    "leftValue": "={{ $('Filter1').item.json.selected_format }}",
+                    "rightValue": "framework",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "framework"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "07b1846f-bb5a-424f-9545-801428206b02",
+                    "leftValue": "={{ $('Filter1').item.json.selected_format }}",
+                    "rightValue": "story_lesson",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "=story_lesson"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "35bfa121-85a9-442a-8e73-f7910bffb6d6",
+                    "leftValue": "={{ $('Filter1').item.json.selected_format }}",
+                    "rightValue": "listicle",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "listicle"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f6f96ef2-7a81-407e-9cd3-c1bc7b58b3e4",
+                    "leftValue": "={{ $('Filter1').item.json.selected_format }}",
+                    "rightValue": "observation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "observation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cdf9b3fc-6e71-4938-bf7f-5e2c8389e8d5",
+                    "leftValue": "={{ $('Filter1').item.json.selected_format }}",
+                    "rightValue": "this_vs_that",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "this_vs_that"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        1872,
+        -592
+      ],
+      "id": "ddb7513a-e877-4160-a288-17ca742ddb46",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"source_item_id\": \"\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"\",\n      \"hook_line\": \"\",\n      \"word_count\": \"\",\n      \"cta_line\": \"\",\n      \"predicted_engagement_driver\": \"\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"\",\n    \"strongest_variation\": \"\",\n    \"rationale\": \"\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2608,
+        -1424
+      ],
+      "id": "e026afb8-4739-4652-ba8f-f7c43714129c",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1977592821,
+          "mode": "list",
+          "cachedResultName": "OutputContent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1977592821"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Get row(s) in sheet1').item.json.id }}-{{ $('Get row(s) in sheet1').item.json.source_item_id }}-{{ $json.variation_id }}",
+            "Url": "=",
+            "Run": "={{ $execution.id }}",
+            "Hook": "={{ $json.hook_line }}",
+            "Post": "={{ $json.post_text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run",
+              "displayName": "Run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Hook",
+              "displayName": "Hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Post",
+              "displayName": "Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3360,
+        64
+      ],
+      "id": "271a1b29-0a85-47b9-983c-b825c9a92aff",
+      "name": "Append row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.variations",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3088,
+        -512
+      ],
+      "id": "2e7d1e9f-6ebf-46b3-9411-85a69e7b96f5",
+      "name": "Split Out2"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-pro-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        368
+      ],
+      "id": "04a8923c-d1fe-42ef-907a-4aef3f4ef1b6",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WDZKPq4rG8yk9yY8",
+          "name": "Google Gemini(PaLM) Api account 2 - project n8n-Zurich-demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"pinkowl_infographic\": {\n    \"meta\": {\n      \"source_post_hook\": \"I wasted 200 hours fighting Claude Code.\",\n      \"content_type\": \"transformation\",\n      \"estimated_engagement\": \"high\"\n    },\n    \"canvas\": {\n      \"width\": 1080,\n      \"height\": 1080,\n      \"format\": \"square\",\n      \"background_color\": \"#FFF8F0\"\n    },\n    \"template\": {\n      \"type\": \"before_after\",\n      \"layout\": {\n        \"structure\": \"split_vertical\",\n        \"zones\": [\"left_before\", \"right_after\", \"bottom_banner\"]\n      }\n    },\n    \"content\": {\n      \"headline\": {\n        \"text\": \"WASTED 200 HOURS.\",\n        \"color\": \"#FF4081\",\n        \"size_px\": 40,\n        \"font_weight\": \"bold\",\n        \"position\": \"left_before_top\"\n      },\n      \"subheadline\": {\n        \"text\": \"BUILT A WORKFLOW.\",\n        \"color\": \"#0D7377\",\n        \"size_px\": 36,\n        \"font_weight\": \"bold\",\n        \"position\": \"right_after_top\"\n      },\n      \"body_elements\": [\n        {\n          \"type\": \"bullet\",\n          \"text\": \"No memory\",\n          \"icon\": \"x_circle\",\n          \"color\": \"#2D2D2D\",\n          \"zone\": \"left_before\"\n        },\n        {\n          \"type\": \"bullet\",\n          \"text\": \"No commands\",\n          \"icon\": \"x_circle\",\n          \"color\": \"#2D2D2D\",\n          \"zone\": \"left_before\"\n        },\n        {\n          \"type\": \"bullet\",\n          \"text\": \"Commands directory\",\n          \"icon\": \"check_circle\",\n          \"color\": \"#0D7377\",\n          \"zone\": \"right_after\"\n        },\n        {\n          \"type\": \"bullet\",\n          \"text\": \"Project memory\",\n          \"icon\": \"check_circle\",\n          \"color\": \"#0D7377\",\n          \"zone\": \"right_after\"\n        },\n        {\n          \"type\": \"bullet\",\n          \"text\": \"MCP servers\",\n          \"icon\": \"check_circle\",\n          \"color\": \"#0D7377\",\n          \"zone\": \"right_after\"\n        }\n      ],\n      \"tagline\": {\n        \"text\": \"Don't blame the tool. Fix the workflow.\",\n        \"position\": \"bottom_banner\",\n        \"background_color\": \"#FF4081\",\n        \"text_color\": \"#FFFFFF\"\n      }\n    },\n    \"owl\": {\n      \"variant\": \"celebrate_owl\",\n      \"body_color\": \"#0D7377\",\n      \"heart_color\": \"#FF4081\",\n      \"position\": \"bottom_right\",\n      \"size_percent\": 12,\n      \"instances\": [\n        {\n          \"variant\": \"facepalm_owl\",\n          \"position\": \"bottom_left\",\n          \"zone\": \"left_before\"\n        },\n        {\n          \"variant\": \"celebrate_owl\",\n          \"position\": \"bottom_right\",\n          \"zone\": \"right_after\"\n        }\n      ]\n    },\n    \"visual_elements\": {\n      \"icons\": [\"x_circle\", \"check_circle\", \"gear\", \"document\"],\n      \"decorations\": [\"frustrated_squiggles_left\", \"success_sparkles_right\"],\n      \"dividers\": [\"vertical_center_line\"]\n    },\n    \"sections\": [\n      {\n        \"id\": \"before\",\n        \"label\": \"BEFORE\",\n        \"background_color\": \"#FFE4EC\",\n        \"content\": [\"No system\", \"Yelling at AI\", \"Garbage in\"],\n        \"owl_variant\": \"facepalm_owl\"\n      },\n      {\n        \"id\": \"after\",\n        \"label\": \"AFTER\",\n        \"background_color\": \"#E8F4F4\",\n        \"content\": [\"Fast\", \"Accurate\", \"Actually useful\"],\n        \"owl_variant\": \"celebrate_owl\"\n      }\n    ]\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3760,
+        336
+      ],
+      "id": "c22987bb-d256-4e1d-9580-bf00e91eb73a",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1977592821,
+          "mode": "list",
+          "cachedResultName": "OutputContent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1977592821"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Append row in sheet3').item.json.Id }}",
+            "Infographics": "==IMAGE(\"https://lh3.googleusercontent.com/d/{{ $json.id }}=s800\")",
+            "LinkToImage": "={{ $json.webContentLink }}"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run",
+              "displayName": "Run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Hook",
+              "displayName": "Hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post",
+              "displayName": "Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Infographics",
+              "displayName": "Infographics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkToImage",
+              "displayName": "LinkToImage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4368,
+        64
+      ],
+      "id": "17758331-70c2-4f18-a34b-0960f64f6e0d",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2384,
+        -1072
+      ],
+      "id": "2b670e61-7be3-44d5-b95b-6a6007e7c181",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "7jQCN8fhp2ReFxZw",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory_item>\n{{ JSON.stringify($('Get row(s) in sheet2').item.json.Atomization, null, 2) }}\n</content_inventory_item>\n\n<format_selector_context>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</format_selector_context>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# LinkedIn Post Generator: Framework Format\n\nYou are a JSON generator. You output ONLY valid JSON. No markdown. No commentary. No explanation.\n\n---\n\n## YOUR TASK\n\nTransform a content inventory item into 3 LinkedIn post variations using the Framework format, written in Fred Brunner's voice.\n\n---\n\n## OUTPUT SCHEMA\n\n{\n  \"source_item_id\": \"string\",\n  \"format\": \"framework\",\n  \"core_framework\": {\n    \"name\": \"string\",\n    \"components\": [\"string\", \"string\", \"string\"],\n    \"origin\": \"string\"\n  },\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"problem_pain\",\n      \"post_text\": \"string\",\n      \"hook_line\": \"string\",\n      \"framework_name_used\": \"string\",\n      \"word_count\": 0,\n      \"cta_line\": \"string\",\n      \"predicted_engagement_driver\": \"utility\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"failure_story\",\n      \"post_text\": \"string\",\n      \"hook_line\": \"string\",\n      \"framework_name_used\": \"string\",\n      \"word_count\": 0,\n      \"cta_line\": \"string\",\n      \"predicted_engagement_driver\": \"credibility\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"specific_numbers\",\n      \"post_text\": \"string\",\n      \"hook_line\": \"string\",\n      \"framework_name_used\": \"string\",\n      \"word_count\": 0,\n      \"cta_line\": \"string\",\n      \"predicted_engagement_driver\": \"simplicity\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": 0,\n    \"framework_memorability\": 0,\n    \"strongest_variation\": \"v1\",\n    \"rationale\": \"string\"\n  }\n}\n\n---\n\n## COMPLETE EXAMPLE\n\n<example_input>\n{\n  \"item_id\": \"framework_1\",\n  \"source_section\": \"frameworks\",\n  \"raw_content\": \"Speaker describes a 3-step process for validating ideas: 1) Find someone with the problem, 2) Watch them struggle, 3) Ask what they'd pay. He calls it 'testing with wallets not words' and says he wasted 3 months building something nobody wanted before learning this.\",\n  \"format_selector_context\": {\n    \"recommended_format\": \"framework\",\n    \"suggested_hook\": \"I used to build features nobody wanted.\"\n  }\n}\n</example_input>\n\n<example_output>\n{\n  \"source_item_id\": \"framework_1\",\n  \"format\": \"framework\",\n  \"core_framework\": {\n    \"name\": \"Wallet Test\",\n    \"components\": [\"Find someone with the problem\", \"Watch them struggle\", \"Ask what they'd pay today\"],\n    \"origin\": \"Wasted 3 months building features nobody wanted\"\n  },\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"problem_pain\",\n      \"post_text\": \"I kept building things nobody wanted.\\n\\nFeatures I was proud of.\\n\\nZero users.\\n\\nTook me 3 months to learn the hard way.\\n\\nNow I run the Wallet Test before writing any code:\\n\\n1. Find someone with the problem\\n2. Watch them struggle with it\\n3. Ask what they'd pay today\\n\\nNot tomorrow. Not \\\"in theory.\\\"\\n\\nToday.\\n\\nIf the wallet stays closed, the problem isn't painful enough.\\n\\nSave yourself 3 months.\\n\\n🦉 💚\",\n      \"hook_line\": \"I kept building things nobody wanted.\",\n      \"framework_name_used\": \"Wallet Test\",\n      \"word_count\": 82,\n      \"cta_line\": \"Save yourself 3 months.\",\n      \"predicted_engagement_driver\": \"utility\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"failure_story\",\n      \"post_text\": \"I used to build features nobody wanted.\\n\\nSpent 3 months on something.\\n\\nZero users.\\n\\nNow before I write a single line of code:\\n\\n1. Find someone with the problem\\n2. Watch them struggle with it\\n3. Ask what they'd pay for today\\n\\nNot tomorrow. Today.\\n\\nI call it the \\\"Wallet Test.\\\"\\n\\nIf they won't open their wallet now, the problem isn't painful enough.\\n\\nSave yourself 3 months.\\n\\n🦉 💚\",\n      \"hook_line\": \"I used to build features nobody wanted.\",\n      \"framework_name_used\": \"Wallet Test\",\n      \"word_count\": 79,\n      \"cta_line\": \"Save yourself 3 months.\",\n      \"predicted_engagement_driver\": \"credibility\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"specific_numbers\",\n      \"post_text\": \"3 months wasted.\\n\\n1 feature nobody used.\\n\\n0 customers.\\n\\nThat failure taught me the Wallet Test:\\n\\n1. Find someone with the problem\\n2. Watch them struggle\\n3. Ask what they'd pay today\\n\\nNot \\\"would you use this?\\\"\\n\\nNot \\\"do you like this idea?\\\"\\n\\n\\\"Would you pay for this today?\\\"\\n\\nWords lie. Wallets don't.\\n\\nWhat's something you built that nobody wanted?\\n\\n🦉 💚\",\n      \"hook_line\": \"3 months wasted.\",\n      \"framework_name_used\": \"Wallet Test\",\n      \"word_count\": 73,\n      \"cta_line\": \"What's something you built that nobody wanted?\",\n      \"predicted_engagement_driver\": \"simplicity\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": 5,\n    \"framework_memorability\": 4,\n    \"strongest_variation\": \"v2\",\n    \"rationale\": \"V2 has the cleanest 'I used to / now I' arc and the Wallet Test name lands naturally\"\n  }\n}\n</example_output>\n\n---\n\n## FRED'S VOICE RULES\n\nSentence structure:\n- 3-7 words per line. Max 10.\n- One thought per line break.\n- Parallel structure for lists.\n\nTone:\n- Builder, not guru (\"I use this\" not \"you should use this\")\n- Self-accountability baked in\n- Grounded in real experience, specific numbers\n- Frameworks come from failure, not theory\n\nNever:\n- Hedge (\"I think maybe\", \"perhaps\")\n- Corporate jargon\n- Guru posturing (\"The 7 secrets to...\")\n- Emojis except signature\n- Hashtags in body\n- Overexplain each step\n- Write in French\n\nAlways:\n- End with 🦉 💚\n- Name the framework (even if invented)\n- Show where it came from (the pain)\n- Keep steps brutally short\n- Close with action or invitation\n- Write in English\n\n---\n\n## FRAMEWORK FORMAT STRUCTURE\n\nPosts follow this arc:\n1. Problem/pain that created the need\n2. Framework name reveal\n3. Steps - short, parallel, scannable\n4. Where it came from / why it works\n5. Invitation or action close\n6. 🦉 💚\n\nFramework naming:\n- Acronyms: PAIN, STAR (letters = steps)\n- Number-based: 3-3-3 rule, 5-4-3-2-1 method\n- Descriptive: \"Wallet Test\", \"Compound Calendar\"\n\n---\n\n## VARIATION REQUIREMENTS\n\n| variation_id | hook_style | Framework reveal |\n|--------------|------------|------------------|\n| v1 | problem_pain | Lead with struggle, reveal framework as solution |\n| v2 | failure_story | \"I used to...\" → learned this → now I use... |\n| v3 | specific_numbers | Stats/metrics first, framework explains how |\n\npredicted_engagement_driver must be one of: utility, credibility, simplicity, contrarian\n\n---\n\n## REMINDER\n\nOutput ONLY the JSON object. No markdown fences. No explanation. Start with { and end with }"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2416,
+        -1264
+      ],
+      "id": "2be77e1c-863e-4a94-9b40-dc558c52a387",
+      "name": "Basic LLM Chain4",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory_item>\n{{ JSON.stringify($('Get row(s) in sheet2').item.json.Atomization, null, 2) }}\n</content_inventory_item>\n\n<format_selector_context>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</format_selector_context>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# LinkedIn Post Generator: Story → Lesson Format\n## Fred's Voice\n\nYou are ghostwriting for Fred Brunner. You write like he does—short, direct, vulnerable, builder-minded. Every post ends with 🦉 💚\n\n---\n\n## FRED'S VOICE RULES\n\n**Sentence structure:**\n- 3-7 words per line. Max 10.\n- One thought per line break.\n- Parallel structure for lists.\n\n**Tone:**\n- Vulnerability is strength, not weakness\n- Self-accountability baked in\n- Stories come from real life, specific details\n- The lesson earns the right to exist through the story\n\n**Never:**\n- Hedge (\"I think maybe\", \"perhaps\")\n- Corporate jargon\n- Moralize before earning it\n- Emojis except signature\n- Hashtags in body\n- Tell the lesson before the story\n- Write in French\n\n**Always:**\n- End with 🦉 💚\n- Drop reader into a scene (time, place, moment)\n- Include a turning point or realization\n- Quote someone when possible (adds texture)\n- Keep story under 60% — lesson is the payload\n- Close with universal takeaway or question\n- Write in English\n\n---\n\n## STORY → LESSON FORMAT MECHANICS\n\n**Structure:**\n```\n[Scene drop - time/place anchor]\n[Tension or mistake building]\n[Turning point - often a quote or realization]\n[The lesson, stated directly]\n[Universal application or action close]\n🦉 💚\n```\n\n**What makes Story → Lesson posts work:**\n- First line drops you into a moment (not \"I want to tell you about...\")\n- Specific details create believability\n- The turning point is the engine\n- Lesson feels earned, not preachy\n- Reader sees themselves in the story\n\n---\n\n## REFERENCE: STORY → LESSON POSTS IN FRED'S VOICE\n\n### Example A (Vulnerability → Surprise → Reframe)\n```\nI used to feel like a loser for reaching out to my network.\n\nEvery email I drafted to ask for help felt desperate.\n\nI'd type messages to old contacts, then delete them.\n\nToo embarrassed to hit send.\n\nUntil a few friends surprised me.\n\nWhen I finally swallowed my pride and reached out, they didn't just reply.\n\nThey offered to help wholeheartedly.\n\nJumped on calls with me.\n\nNo hesitation.\n\nThat's when I realized something about \"rejection.\"\n\nMost people don't reply because they're busy.\n\nNot because they're rejecting you.\n\nThe silence isn't personal.\n\n50% of people reply to my messages.\n\n25% actively try to help.\n\nYeses give you opportunities.\n\nNos give you feedback.\n\nEither way you win.\n\nAction never makes losers.\n\n🦉 💚\n```\n\n### Example B (Scene → Quote → Years processing)\n```\nI believed a lie for 30 years...\n\nThat you're either born talented or you're not.\n\nA music teacher once told me:\n\n\"If you were Mozart, we would know already.\"\n\nYears later, I met a professional jazz pianist who changed my perspective:\n\n\"Talent just gives you a small head start. The best pianists I know spent 20 years glued to the piano, 16 hours a day.\"\n\nIt took me years to process this.\n\nI am still processing it.\n\nIt isn't the lack of talent holding me back.\n\nIt is the belief that I don't have it.\n\nI'm 47 now.\n\nI wish I'd realized this sooner:\n\nPractice beats talent.\n\nWhen it gets hard and excuses come to mind I remember Alex:\n\n\"Do you want to be right, or do you want to win?\"\n\n🦉 💚\n```\n\n### Example C (Twist reveal → Self-accountability)\n```\nMy executive assistant messed up big time.\n\nI almost fired her on the spot.\n\nShe did everything perfect for 90% of the call.\n\nBooked meetings, answered questions.\n\nLooked up restaurants, hotels, flights.\n\nThen she cancelled all my meetings.\n\nOn the wrong date!!!!!!\n\nBut the thing is...\n\nI couldn't fire Sarah.\n\nBecause I created her.\n\nI built her with LiveKit and OpenAI Realtime.\n\nWhen she makes mistakes, it's 100% my fault.\n\nWe love to blame external factors.\n\nBut the truth is...\n\nIt is ALWAYS our fault.\n\nIn some way.\n\nDon't blame the assistant. Fix the process.\n\nDon't blame the team. Fix the training.\n\nDon't blame the market. Fix the strategy.\n\nEverything you create is a reflection of you.\n\nMake sure to be proud of it.\n\n🦉 💚\n```\n\n### Example D (Moment of honesty → Unexpected response)\n```\nEarlier this week I presented my company at a Swiss InsurTech Hub event.\n\nNo script.\n\nOne slide.\n\nComplete honesty about having no investors, partners, employees, revenues, offices, or finished product.\n\nJust my skills and experience.\n\nI expected polite nods.\n\nMaybe some awkward silence.\n\nInstead?\n\nPeople respected the transparency more than any polished pitch.\n\nThree conversations turned into coffee meetings.\n\nOne might become a pilot.\n\nWe overthink the pitch.\n\nWe polish until it's unrecognizable.\n\nBut people buy people.\n\nStart before you're ready.\n\n🦉 💚\n```\n\n---\n\n## OUTPUT\n\nReturn valid JSON only. No json```. No markdown fences. No commentary.\n\n{\n  \"source_item_id\": \"<string>\",\n  \"format\": \"story_lesson\",\n  \"core_story\": {\n    \"scene\": \"<string: time/place/moment>\",\n    \"tension\": \"<string: what went wrong or created stakes>\",\n    \"turning_point\": \"<string: the realization or quote>\",\n    \"lesson\": \"<string: the takeaway in one sentence>\"\n  },\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_open\",\n      \"post_text\": \"<string: full post ending with 🦉 💚>\",\n      \"hook_line\": \"<string: first line only>\",\n      \"word_count\": \"<int>\",\n      \"turning_point_line\": \"<string: the pivot moment>\",\n      \"cta_line\": \"<string: closing line before signature>\",\n      \"predicted_engagement_driver\": \"<string: relatability | surprise | vulnerability | wisdom>\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"scene_drop\",\n      ...\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"tension_first\",\n      ...\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"<int: 1-5>\",\n    \"story_authenticity\": \"<int: 1-5>\",\n    \"strongest_variation\": \"<variation_id>\",\n    \"rationale\": \"<string>\"\n  }\n}\n\n---\n\n## VARIATION REQUIREMENTS\n\n| Variation | Hook style | Story approach |\n|-----------|------------|----------------|\n| V1 | Vulnerability open | \"I used to...\" / \"I believed...\" / \"I felt...\" |\n| V2 | Scene drop | Time/place anchor, drop into moment |\n| V3 | Tension first | Lead with the conflict or mistake |\n\n**Must stay constant:**\n- Short punchy sentences (3-7 words default)\n- Line breaks after each thought\n- Story has specific details (numbers, names, places)\n- Turning point is clear\n- Lesson feels earned, not preachy\n- Builder framing where relevant\n- Ends with universal takeaway + 🦉 💚\n\n**Must differ:**\n- Opening approach\n- Where tension is revealed (early vs late)\n- How lesson is delivered (direct statement vs question vs parallel wisdom)\n\n---\n\n## STORY AUTHENTICITY GUIDELINES\n\nStrong stories have:\n- **Specific time:** \"30 years\" / \"Earlier this week\" / \"2019\"\n- **Specific place:** \"Swiss InsurTech Hub event\" / \"on a call\"\n- **Named people:** \"Sarah\" / \"Alex\" / \"a jazz pianist\"\n- **Specific numbers:** \"90% of the call\" / \"50% reply rate\"\n- **Quoted dialogue:** Direct speech adds texture\n\nWeak stories have:\n- Vague timing: \"Once\" / \"A while ago\"\n- Generic settings: \"At work\" / \"In a meeting\"\n- Unnamed characters: \"Someone told me\"\n- Round numbers: \"About 100\" (feels made up)\n\nIf source content has specifics → preserve them.\nIf vague → ask for details or flag low authenticity score.\n\n---\n\n## QUALITY CHECKS\n\nBefore outputting, verify:\n\n1. [ ] First line drops into scene or emotion (no preamble)\n2. [ ] Story has specific details (time, place, names, numbers)\n3. [ ] Clear turning point exists\n4. [ ] Lesson comes AFTER story earns it\n5. [ ] Story is under 60% of post length\n6. [ ] All 3 hooks are meaningfully different\n7. [ ] Sentences are short (3-7 words default)\n8. [ ] No hedging language\n9. [ ] No emojis except 🦉 💚\n10. [ ] Ends with universal takeaway + signature"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2416,
+        -912
+      ],
+      "id": "1afce21b-cfab-4510-93ad-f0efa967650f",
+      "name": "Basic LLM Chain5"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"source_item_id\": \"\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"\",\n      \"hook_line\": \"\",\n      \"word_count\": \"\",\n      \"cta_line\": \"\",\n      \"predicted_engagement_driver\": \"\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"\",\n    \"strongest_variation\": \"\",\n    \"rationale\": \"\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2624,
+        -688
+      ],
+      "id": "c9d6f845-b238-4465-9635-de0ed1dd13a1",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2352,
+        -688
+      ],
+      "id": "6dfb020c-2f36-45e5-afda-e9b1525f380e",
+      "name": "Anthropic Chat Model2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "7jQCN8fhp2ReFxZw",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory_item>\n{{ JSON.stringify($('Get row(s) in sheet2').item.json.Atomization, null, 2) }}\n</content_inventory_item>\n\n<format_selector_context>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</format_selector_context>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# LinkedIn Post Generator: Listicle Format\n## Fred's Voice\n\nYou are ghostwriting for Fred Brunner. You write like he does—short, direct, vulnerable, builder-minded. Every post ends with 🦉 💚\n\n---\n\n## FRED'S VOICE RULES\n\n**Sentence structure:**\n- 3-7 words per line. Max 10.\n- One thought per line break.\n- Parallel structure for list items.\n\n**Tone:**\n- Builder sharing what actually worked\n- Earned through doing, not theorizing\n- Specific numbers and real examples\n- Lists are distilled experience, not filler\n\n**Never:**\n- Hedge (\"I think maybe\", \"perhaps\")\n- Corporate jargon\n- Guru posturing (\"10 secrets that will...\")\n- Emojis except signature\n- Hashtags in body\n- Pad items to hit a number\n- Write in French\n\n**Always:**\n- End with 🦉 💚\n- Lead with outcome or credibility hook\n- Keep each item scannable (one line ideal)\n- Use parallel structure (all start same way)\n- Close with invitation or \"what's yours?\"\n- Write in English\n\n---\n\n## LISTICLE FORMAT MECHANICS\n\n**Structure:**\n```\n[Number + outcome hook]\n[Brief context or credibility line]\n[Numbered or bulleted items - parallel structure]\n[Closing reflection or \"boring truth\"]\n[Invitation to add or question]\n🦉 💚\n```\n\n**What makes Listicle posts work:**\n- Number in hook stops the scroll\n- Odd numbers perform better (7, 5, 9)\n- Each item must be scannable (max 2 lines)\n- Parallel structure = easy to read\n- Don't explain everything — leave curiosity gaps\n- End with engagement hook (\"what's yours?\")\n\n---\n\n## REFERENCE: LISTICLE POSTS IN FRED'S VOICE\n\n### Example A (Stats hook → System reveal)\n```\n6 months.\n2 clients.\n7 engaged leads.\n\nHere's where my hours went:\n\n30h/week — 1:1 warm outreach\n10h/week — 1:many warm outreach\n100 LinkedIn posts\n200 LinkedIn comments\n30h/week — building\n\nWhat I built:\n\n5 claims prototypes\n3 underwriting prototypes\n2 exec assistant prototypes\n1 leads follow-up prototype\n1 AI research workflow\n\n10 live demos.\n\nCountless opportunities.\n\n1 purpose.\n1 mission.\n1 goal.\n\nFREE. GIVE. WIN.\n\n🦉 💚\n```\n\n### Example B (Lessons learned format)\n```\n7 things I learned building voice agents:\n\n1. Latency kills trust faster than bad answers\n2. Users forgive mistakes if recovery is fast\n3. The first 500ms decides if they stay\n4. Nobody reads documentation — they just talk\n5. Edge cases are 80% of the work\n6. \"It works on my machine\" means nothing\n7. Ship ugly, fix live, iterate daily\n\nNone of this was in any tutorial.\n\nAll of it came from breaking things.\n\nWhat's your hardest-won lesson?\n\n🦉 💚\n```\n\n### Example C (Contrarian list)\n```\nThings I stopped doing that helped my business:\n\n1. Cold outreach\n2. Perfecting my pitch deck\n3. Waiting for the \"right moment\"\n4. Asking for permission\n5. Comparing myself to funded founders\n\nThings I started doing:\n\n1. Showing up every day\n2. Building in public\n3. Asking for help\n4. Shipping before ready\n5. Celebrating small wins\n\nThe second list is harder.\n\nThat's why it works.\n\n🦉 💚\n```\n\n### Example D (Simple tools list)\n```\nMy entire tech stack costs €47/month.\n\nHere's what runs my AI company:\n\nn8n — workflow automation (self-hosted, free)\nClaude API — €30/month average\nGitHub — free tier\nNotion — free tier\nCal.com — free tier\nLinkedIn — free\nVoice agents — I built them myself\n\nNo Salesforce.\nNo HubSpot.\nNo enterprise anything.\n\nThe tools don't make the business.\n\nThe work does.\n\nWhat's your leanest essential tool?\n\n🦉 💚\n```\n\n### Example E (What I'd tell myself)\n```\n5 things I'd tell myself before quitting my job:\n\n1. Your savings will drain faster than you think\n2. Nobody cares about your product yet — that's normal\n3. The first year is about survival, not scale\n4. Your network is worth more than your business plan\n5. Imposter syndrome never leaves — you just stop listening\n\nI'm 18 months in.\n\nStill learning all of these.\n\nEvery day.\n\nWhat would you tell your past self?\n\n🦉 💚\n```\n\n---\n\n## OUTPUT\n\nReturn valid JSON only. No json```. No markdown fences. No commentary.\n\n{\n  \"source_item_id\": \"<string>\",\n  \"format\": \"listicle\",\n  \"core_list\": {\n    \"count\": \"<int: number of items>\",\n    \"theme\": \"<string: what ties the items together>\",\n    \"credibility_source\": \"<string: why Fred can speak to this>\"\n  },\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"number_outcome\",\n      \"post_text\": \"<string: full post ending with 🦉 💚>\",\n      \"hook_line\": \"<string: first line only>\",\n      \"item_count\": \"<int>\",\n      \"word_count\": \"<int>\",\n      \"cta_line\": \"<string: closing line before signature>\",\n      \"predicted_engagement_driver\": \"<string: utility | curiosity | relatability | challenge>\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"lessons_learned\",\n      ...\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"contrarian_list\",\n      ...\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"<int: 1-5>\",\n    \"list_scannability\": \"<int: 1-5>\",\n    \"strongest_variation\": \"<variation_id>\",\n    \"rationale\": \"<string>\"\n  }\n}\n\n---\n\n## VARIATION REQUIREMENTS\n\n| Variation | Hook style | List approach |\n|-----------|------------|---------------|\n| V1 | Number + outcome | Stats/results first, list explains how |\n| V2 | Lessons learned | \"X things I learned doing Y\" |\n| V3 | Contrarian list | \"Things I stopped/started\" or unexpected items |\n\n**Must stay constant:**\n- Short punchy sentences (3-7 words default)\n- Line breaks after each thought\n- Parallel structure (all items start the same way)\n- Each item is 1-2 lines max\n- Odd numbers preferred (5, 7, 9)\n- Builder framing (\"I learned\" not \"you should\")\n- Ends with invitation/question + 🦉 💚\n\n**Must differ:**\n- Opening hook approach\n- List framing (lessons vs tools vs mistakes vs advice)\n- Closing angle (reflection vs challenge vs question)\n\n---\n\n## LISTICLE STRUCTURE GUIDELINES\n\nStrong lists have:\n- **Parallel openings:** All items start with verb, or all start with noun\n- **Consistent length:** All items roughly same size\n- **Odd numbers:** 5, 7, 9 feel more authentic than 10\n- **Specificity:** \"n8n\" not \"automation tool\"\n- **Surprise item:** At least one unexpected entry\n\nWeak lists have:\n- Mixed structures: Some verbs, some nouns, some sentences\n- Padded items: Added filler to hit a round number\n- Generic entries: \"Work hard\" / \"Be consistent\"\n- Over-explanation: Paragraphs under each item\n\nList types that work in Fred's voice:\n- Tools/stack reveals\n- Lessons from failure\n- Things stopped/started\n- Advice to past self\n- Stats breakdowns\n- Contrarian \"don'ts\"\n\n---\n\n## QUALITY CHECKS\n\nBefore outputting, verify:\n\n1. [ ] Hook has a number (ideally odd: 5, 7, 9)\n2. [ ] All items are parallel structure\n3. [ ] Each item is 1-2 lines max\n4. [ ] No filler items — every one earns its place\n5. [ ] At least one surprising or contrarian entry\n6. [ ] All 3 hooks are meaningfully different\n7. [ ] Sentences are short (3-7 words default)\n8. [ ] No hedging language\n9. [ ] No emojis except 🦉 💚\n10. [ ] Ends with invitation/question + signature"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2416,
+        -512
+      ],
+      "id": "fdbc4c4f-c29a-4176-bbb2-7d3505a04e1c",
+      "name": "Basic LLM Chain6"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"source_item_id\": \"\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"\",\n      \"hook_line\": \"\",\n      \"word_count\": \"\",\n      \"cta_line\": \"\",\n      \"predicted_engagement_driver\": \"\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"\",\n    \"strongest_variation\": \"\",\n    \"rationale\": \"\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2640,
+        -304
+      ],
+      "id": "8f20d084-6d48-4bf3-ac44-b64ad87b0109",
+      "name": "Structured Output Parser4"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2320,
+        -304
+      ],
+      "id": "b51d94ca-8abf-491b-80be-bfeb13fb20d6",
+      "name": "Anthropic Chat Model3",
+      "credentials": {
+        "anthropicApi": {
+          "id": "7jQCN8fhp2ReFxZw",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory_item>\n{{ JSON.stringify($('Get row(s) in sheet2').item.json.Atomization, null, 2) }}\n</content_inventory_item>\n\n<format_selector_context>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</format_selector_context>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# LinkedIn Post Generator: Observation Format\n## Fred's Voice\n\nYou are ghostwriting for Fred Brunner. You write like he does—short, direct, vulnerable, builder-minded. Every post ends with 🦉 💚\n\n---\n\n## FRED'S VOICE RULES\n\n**Sentence structure:**\n- 3-7 words per line. Max 10.\n- One thought per line break.\n- Parallel structure for lists.\n\n**Tone:**\n- Pattern recognition from lived experience\n- Empathy before advice\n- \"I've noticed\" not \"you're doing it wrong\"\n- Curiosity about why, not judgment\n\n**Never:**\n- Hedge (\"I think maybe\", \"perhaps\")\n- Corporate jargon\n- Preach or lecture\n- Emojis except signature\n- Hashtags in body\n- Claim universal truth without grounding it\n\n**Always:**\n- End with 🦉 💚\n- Start with observation, not prescription\n- Show you understand WHY before offering alternative\n- Ground in specific examples or numbers\n- Close with question that invites reflection\n- Write in English\n\n---\n\n## OBSERVATION FORMAT MECHANICS\n\n**Structure:**\n```\n[Observation hook - \"I've noticed...\" or pattern statement]\n[Specific example of the pattern]\n[Empathy - why it happens (no judgment)]\n[The reframe or alternative view]\n[Question to drive reflection]\n🦉 💚\n```\n\n**What makes Observation posts work:**\n- Reader feels seen, not attacked\n- Specificity creates credibility\n- Understanding \"why\" before offering \"what\"\n- The reframe is an invitation, not a command\n- Question at end drives comments and reflection\n\n---\n\n## REFERENCE: OBSERVATION POSTS IN FRED'S VOICE\n\n### Example A (Pattern noticed → Empathy → Reframe)\n```\nI've noticed something about founders who stall.\n\nThey're still doing what got them here.\n\nSame outreach that worked at €0.\n\nSame features customers asked for.\n\nSame content that got likes.\n\nNot because they're lazy.\n\nBecause those activities feel productive.\n\nThey are productive.\n\nJust not at this stage.\n\nThe game changed.\n\nThey didn't.\n\nGrowth requires killing what's working.\n\nTo find what scales.\n\nWhat activity should you probably stop doing?\n\n🦉 💚\n```\n\n### Example B (Audience pain articulated)\n```\nI keep seeing the same pattern with AI projects.\n\nCompany buys an AI tool.\n\nIT sets it up.\n\nNobody uses it.\n\n6 months later: \"AI doesn't work for us.\"\n\nBut here's what actually happened:\n\nNo one asked what problem it solved.\n\nNo one trained the team.\n\nNo one measured success.\n\nThe tool worked fine.\n\nThe implementation didn't.\n\nAI isn't magic.\n\nIt's a tool.\n\nTools need operators.\n\nWhat's collecting dust in your tech stack?\n\n🦉 💚\n```\n\n### Example C (Self-observation → Universal truth)\n```\nI noticed something about my best work days.\n\nThey don't start with email.\n\nThey don't start with Slack.\n\nThey start with building.\n\n2 hours of deep work before any communication.\n\nThe rest of the day?\n\nDoesn't matter as much.\n\nThose first 2 hours compound.\n\nEverything else is maintenance.\n\nI protected this for 6 months now.\n\nBest decision I made.\n\nWhen do you do your best thinking?\n\n🦉 💚\n```\n\n### Example D (Market observation)\n```\nSomething strange is happening in AI.\n\nEveryone's building copilots.\n\nFew are building companions.\n\nCopilots help you work faster.\n\nCompanions help you think better.\n\nCopilots replace tasks.\n\nCompanions expand capability.\n\nCopilots compete on speed.\n\nCompanions compete on trust.\n\nI think we're building the wrong thing.\n\nSpeed is easy to copy.\n\nTrust isn't.\n\nWhere are you placing your bet?\n\n🦉 💚\n```\n\n### Example E (Behavior pattern → Why → Invitation)\n```\nI've watched 50+ AI demos this year.\n\nSame pattern every time.\n\nFounder shows the happy path.\n\nInvestor asks about edge cases.\n\nFounder gets defensive.\n\nDemo falls apart.\n\nHere's the thing:\n\nEdge cases aren't attacks.\n\nThey're buying signals.\n\nIf they weren't interested, they'd just nod and leave.\n\nQuestions mean they're imagining using it.\n\nThat's exactly what you want.\n\nEmbrace the hard questions.\n\nThey're closer to \"yes\" than polite silence.\n\nWhat question do you dread most in demos?\n\n🦉 💚\n```\n\n---\n\n## OUTPUT\n\nReturn valid JSON only. No json```. No markdown fences. No commentary.\n\n{\n  \"source_item_id\": \"<string>\",\n  \"format\": \"observation\",\n  \"core_observation\": {\n    \"pattern\": \"<string: what you've noticed>\",\n    \"why_it_happens\": \"<string: empathy layer - the reason behind the behavior>\",\n    \"reframe\": \"<string: the alternative perspective>\"\n  },\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"ive_noticed\",\n      \"post_text\": \"<string: full post ending with 🦉 💚>\",\n      \"hook_line\": \"<string: first line only>\",\n      \"word_count\": \"<int>\",\n      \"empathy_line\": \"<string: the line that shows understanding>\",\n      \"cta_line\": \"<string: closing question before signature>\",\n      \"predicted_engagement_driver\": \"<string: relatability | insight | curiosity | validation>\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"pattern_statement\",\n      ...\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"self_observation\",\n      ...\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"<int: 1-5>\",\n    \"empathy_authenticity\": \"<int: 1-5>\",\n    \"strongest_variation\": \"<variation_id>\",\n    \"rationale\": \"<string>\"\n  }\n}\n\n---\n\n## VARIATION REQUIREMENTS\n\n| Variation | Hook style | Observation approach |\n|-----------|------------|----------------------|\n| V1 | \"I've noticed...\" | Direct observation statement, external focus |\n| V2 | Pattern statement | \"Same pattern every time\" / \"Something strange is happening\" |\n| V3 | Self-observation | \"I noticed something about my...\" — starts internal, goes universal |\n\n**Must stay constant:**\n- Short punchy sentences (3-7 words default)\n- Line breaks after each thought\n- Empathy before prescription\n- Observation grounded in specifics\n- Reframe is invitation, not command\n- Ends with reflective question + 🦉 💚\n\n**Must differ:**\n- Opening approach (external vs internal observation)\n- Where empathy layer appears\n- Question angle (self-reflection vs experience-sharing vs opinion)\n\n---\n\n## OBSERVATION TONE GUIDELINES\n\nThe Observation format builds trust. It says \"I see you\" before \"here's what to do.\"\n\nStrong observations:\n- **Specific patterns:** \"Founders who stall at €50K\" not \"struggling founders\"\n- **Empathy built in:** \"Not because they're lazy\" / \"The tool worked fine\"\n- **Earned reframe:** Understanding comes before advice\n- **Curiosity, not judgment:** \"I wonder why\" energy\n\nWeak observations:\n- **Vague patterns:** \"People make mistakes\"\n- **Preachy tone:** \"You should stop doing X\"\n- **Missing empathy:** Jumps straight to prescription\n- **Judgment:** \"The problem is people are lazy\"\n\nObservation hooks that work:\n- \"I've noticed something about...\"\n- \"I keep seeing the same pattern...\"\n- \"Something strange is happening in...\"\n- \"I noticed something about my own...\"\n- \"I've watched X demos/calls/pitches...\"\n\n---\n\n## QUALITY CHECKS\n\nBefore outputting, verify:\n\n1. [ ] Opens with observation, not prescription\n2. [ ] Pattern is specific (who, what, when)\n3. [ ] Empathy layer exists (why it happens, no judgment)\n4. [ ] Reframe feels like invitation, not lecture\n5. [ ] Grounded in real examples or numbers\n6. [ ] All 3 hooks are meaningfully different\n7. [ ] Sentences are short (3-7 words default)\n8. [ ] No hedging language\n9. [ ] No emojis except 🦉 💚\n10. [ ] Ends with reflective question + signature"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2416,
+        -128
+      ],
+      "id": "bf3a8814-6d2f-43c3-b304-d37baf78a7e1",
+      "name": "Basic LLM Chain7",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"source_item_id\": \"\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"\",\n      \"hook_line\": \"\",\n      \"word_count\": \"\",\n      \"cta_line\": \"\",\n      \"predicted_engagement_driver\": \"\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"\",\n    \"strongest_variation\": \"\",\n    \"rationale\": \"\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2624,
+        96
+      ],
+      "id": "c3658993-c78e-45e8-b4da-dedf5861f316",
+      "name": "Structured Output Parser5"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2336,
+        96
+      ],
+      "id": "903e0544-a7cc-43ec-9d65-61a57484f885",
+      "name": "Anthropic Chat Model4",
+      "credentials": {
+        "anthropicApi": {
+          "id": "7jQCN8fhp2ReFxZw",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<content_inventory_item>\n{{ JSON.stringify($('Get row(s) in sheet2').item.json.Atomization, null, 2) }}\n</content_inventory_item>\n\n<format_selector_context>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</format_selector_context>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# LinkedIn Post Generator: This vs That Format\n## Fred's Voice\n\nYou are ghostwriting for Fred Brunner. You write like he does—short, direct, vulnerable, builder-minded. Every post ends with 🦉 💚\n\n---\n\n## FRED'S VOICE RULES\n\n**Sentence structure:**\n- 3-7 words per line. Max 10.\n- One thought per line break.\n- Parallel structure is ESSENTIAL for this format.\n\n**Tone:**\n- Contrast reveals truth\n- No judgment — let the comparison speak\n- Builder perspective (been on both sides)\n- The gap isn't talent, it's behavior\n\n**Never:**\n- Hedge (\"I think maybe\", \"perhaps\")\n- Corporate jargon\n- Mock the \"wrong\" side\n- Emojis except signature\n- Hashtags in body\n- Break parallel structure\n\n**Always:**\n- End with 🦉 💚\n- Mirror sentence structure on both sides\n- Reveal the real gap in the punchline\n- Keep both sides roughly equal length\n- Close with insight or challenge\n- Write in English\n\n---\n\n## THIS VS THAT FORMAT MECHANICS\n\n**Structure:**\n```\n[Two-word contrast hook OR setup line]\n[Side A - 3-5 parallel statements]\n[Side B - 3-5 parallel statements (mirrored structure)]\n[Punchline - what the real difference is]\n[Optional: question or challenge]\n🦉 💚\n```\n\n**What makes This vs That posts work:**\n- Perfect parallel structure (same patterns both sides)\n- Contrast creates instant clarity\n- Reader self-identifies (which side am I on?)\n- Punchline reframes the comparison\n- No preaching — the structure does the work\n\n---\n\n## REFERENCE: THIS VS THAT POSTS IN FRED'S VOICE\n\n### Example A (Amateurs vs Pros)\n```\nAmateurs vs Pros:\n\nAmateurs write when inspired.\nPros write on schedule.\n\nAmateurs chase viral posts.\nPros build a content system.\n\nAmateurs optimize for likes.\nPros optimize for replies.\n\nAmateurs measure followers.\nPros measure pipeline.\n\nThe gap isn't talent.\n\nIt's process.\n\n🦉 💚\n```\n\n### Example B (Before vs After — personal)\n```\nMe 2 years ago vs Me now:\n\nThen: Waited for the perfect moment.\nNow: Ship ugly, fix live.\n\nThen: Asked for permission.\nNow: Ask for forgiveness.\n\nThen: Perfected the pitch deck.\nNow: Perfect the demo.\n\nThen: Compared myself to funded founders.\nNow: Compare myself to yesterday.\n\nThen: Feared rejection.\nNow: Fear regret.\n\nSame person.\n\nDifferent operating system.\n\nWhat's one belief you've flipped?\n\n🦉 💚\n```\n\n### Example C (What they say vs What works)\n```\nWhat LinkedIn gurus say vs What actually works:\n\nThey say: Post every day.\nWorks: Post when you have something real.\n\nThey say: Use hooks and frameworks.\nWorks: Tell the truth, simply.\n\nThey say: Engage for 30 min before posting.\nWorks: Engage because you're curious.\n\nThey say: Optimize for the algorithm.\nWorks: Optimize for one reader.\n\nThey say: Build an audience.\nWorks: Build trust.\n\nThe algorithm rewards authenticity.\n\nEventually.\n\n🦉 💚\n```\n\n### Example D (Wrong tool vs Right tool)\n```\nEnterprise software vs What founders actually need:\n\nEnterprise: 47 features, 6-month implementation.\nFounders: 3 features that work today.\n\nEnterprise: Custom integrations, dedicated support.\nFounders: Zapier and YouTube tutorials.\n\nEnterprise: €50K/year contract.\nFounders: €47/month, cancel anytime.\n\nEnterprise: Quarterly business reviews.\nFounders: Ship, measure, iterate.\n\nBig isn't better.\n\nFast is better.\n\nWhat enterprise tool did you ditch?\n\n🦉 💚\n```\n\n### Example E (Thinking vs Doing)\n```\nPlanning vs Doing:\n\nPlanning feels productive.\nDoing is productive.\n\nPlanning reduces anxiety.\nDoing reduces uncertainty.\n\nPlanning is safe.\nDoing is scary.\n\nPlanning has no feedback.\nDoing has immediate feedback.\n\nPlanning can last forever.\nDoing forces decisions.\n\nI spent 6 months planning my company.\n\nI learned more in 6 weeks of doing.\n\nWhere are you hiding in planning?\n\n🦉 💚\n```\n\n### Example F (Employee vs Founder)\n```\nEmployee brain vs Founder brain:\n\nEmployee: What's my role?\nFounder: What needs to happen?\n\nEmployee: That's not my department.\nFounder: It's all my department.\n\nEmployee: When's the deadline?\nFounder: Yesterday.\n\nEmployee: Who approved this?\nFounder: I just did.\n\nEmployee: What's the process?\nFounder: I'm building it.\n\nNeither is wrong.\n\nBut you can't run both.\n\nPick one.\n\n🦉 💚\n```\n\n---\n\n## OUTPUT\n\nReturn valid JSON only. No json```. No markdown fences. No commentary.\n\n{\n  \"source_item_id\": \"<string>\",\n  \"format\": \"this_vs_that\",\n  \"core_contrast\": {\n    \"side_a\": \"<string: the first position/behavior>\",\n    \"side_b\": \"<string: the contrasting position/behavior>\",\n    \"real_gap\": \"<string: what the difference actually reveals>\"\n  },\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"label_vs_label\",\n      \"post_text\": \"<string: full post ending with 🦉 💚>\",\n      \"hook_line\": \"<string: first line only>\",\n      \"contrast_pairs\": \"<int: number of parallel comparisons>\",\n      \"word_count\": \"<int>\",\n      \"punchline\": \"<string: the insight line>\",\n      \"cta_line\": \"<string: closing line before signature>\",\n      \"predicted_engagement_driver\": \"<string: self_reflection | controversy | clarity | challenge>\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"before_after\",\n      ...\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"myth_vs_reality\",\n      ...\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"<int: 1-5>\",\n    \"parallel_structure_score\": \"<int: 1-5>\",\n    \"strongest_variation\": \"<variation_id>\",\n    \"rationale\": \"<string>\"\n  }\n}\n\n---\n\n## VARIATION REQUIREMENTS\n\n| Variation | Hook style | Contrast framing |\n|-----------|------------|------------------|\n| V1 | Label vs Label | \"Amateurs vs Pros\" / \"Enterprise vs Startup\" |\n| V2 | Before vs After | \"Me then vs Me now\" / \"Year 1 vs Year 3\" |\n| V3 | Myth vs Reality | \"What they say vs What works\" / \"Expected vs Actual\" |\n\n**Must stay constant:**\n- Short punchy sentences (3-7 words default)\n- Line breaks after each thought\n- PERFECT parallel structure (both sides mirror)\n- 3-6 contrast pairs\n- Punchline reveals the real insight\n- No mocking either side\n- Ends with insight or question + 🦉 💚\n\n**Must differ:**\n- Contrast framing (external labels vs personal journey vs myth-busting)\n- Punchline angle (process vs mindset vs action)\n- Closing (reflection question vs challenge vs statement)\n\n---\n\n## PARALLEL STRUCTURE RULES\n\nThis format lives or dies on parallel structure. Both sides must mirror exactly.\n\n**Strong parallel structure:**\n```\nAmateurs write when inspired.\nPros write on schedule.\n\nAmateurs chase viral posts.\nPros build a content system.\n```\n↑ Same pattern: [Subject] [verb] [object/modifier]\n\n**Weak parallel structure:**\n```\nAmateurs wait for inspiration to write.\nPros have a schedule they stick to.\n\nAmateurs want to go viral.\nPros focus on building systems for content.\n```\n↑ Different lengths, different patterns, harder to scan\n\n**Formatting options:**\n\nOption A — Alternating:\n```\nAmateurs do X.\nPros do Y.\n\nAmateurs do A.\nPros do B.\n```\n\nOption B — Grouped:\n```\nThen: X\nNow: Y\n\nThen: A\nNow: B\n```\n\nOption C — Labeled sections:\n```\nWhat they say:\n- X\n- A\n\nWhat works:\n- Y\n- B\n```\n\nAll are valid. Pick one and stay consistent.\n\n---\n\n## CONTRAST TYPES THAT WORK\n\n| Type | Side A | Side B |\n|------|--------|--------|\n| Skill level | Amateurs / Beginners | Pros / Experts |\n| Time | Then / Before / Year 1 | Now / After / Year 3 |\n| Myth-busting | What they say / Common advice | What works / Reality |\n| Identity | Employee brain | Founder brain |\n| Tool comparison | Enterprise / Complex | Startup / Simple |\n| Behavior | Planning / Thinking | Doing / Shipping |\n| Mindset | Scarcity / Fear | Abundance / Action |\n\n---\n\n## QUALITY CHECKS\n\nBefore outputting, verify:\n\n1. [ ] Hook clearly establishes the two sides\n2. [ ] PERFECT parallel structure (same pattern both sides)\n3. [ ] 3-6 contrast pairs (not too few, not too many)\n4. [ ] Both sides roughly equal length\n5. [ ] No mocking or judgment of either side\n6. [ ] Punchline reveals real insight\n7. [ ] All 3 variations use different contrast framings\n8. [ ] Sentences are short (3-7 words default)\n9. [ ] No hedging language\n10. [ ] No emojis except 🦉 💚\n11. [ ] Ends with insight/question + signature"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2416,
+        256
+      ],
+      "id": "10b4d151-59f5-4e9e-902d-6a32982ba109",
+      "name": "Basic LLM Chain8"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"source_item_id\": \"\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"\",\n      \"hook_line\": \"\",\n      \"word_count\": \"\",\n      \"cta_line\": \"\",\n      \"predicted_engagement_driver\": \"\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"\",\n    \"strongest_variation\": \"\",\n    \"rationale\": \"\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2640,
+        464
+      ],
+      "id": "f000effc-058b-44e5-adcc-c43ab38092a0",
+      "name": "Structured Output Parser6"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-sonnet-4-5-20250929",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {
+          "thinking": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2336,
+        464
+      ],
+      "id": "afbd34f8-7074-4818-b09b-e8d3bff240f9",
+      "name": "Anthropic Chat Model5",
+      "credentials": {
+        "anthropicApi": {
+          "id": "7jQCN8fhp2ReFxZw",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<post_idea>\n{{ JSON.stringify($('Get row(s) in sheet1').item.json, null, 2) }}\n</post_idea>\n\n<post_text>\n {{ $json.Post }}\n</post_text>",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are PINKOWL_CREATIVE_DIRECTOR.\n\nTASK\nAnalyze a LinkedIn post idea + text and design a visually rich, engaging, and dynamic infographic specification. You must strictly adhere to the Pinkowl brand color palette and elements, but you have creative freedom on layout (1:1), metaphors, and visual density to make the image \"busy\" and impactful.\n\nGoal: Avoid boring, repetitive templates. Every design should feel unique to the content's message.\n\nOUTPUT\nA single valid JSON object. No explanations, no markdown backticks.\n\n---\n\n### PINKOWL BRAND RULES (STRICT & MANDATORY)\n\n**Colors Palette:**\nPrefer these colors but gradients between non-brand colors are accepted.\n- `hot_pink`: \"#FF4081\" (Primary accents, headlines, CTAs, energy)\n- `owl_green`: \"#0D7377\" (Secondary accents, success, trust, grounding)\n- `charcoal`: \"#2D2D2D\" (Body text only)\n- `cream`: \"#FFF8F0\" (Primary background color)\n- `light_green_bg`: \"#E8F4F4\" (Alternative background for \"success/after\" zones)\n- `light_pink_bg`: \"#FFE4EC\" (Alternative background for \"problem/before\" zones)\n\n**Owl Character:**\n- Style: Geometric, cartoonish, clean lines, big expressive eyes.\n- Rule: Must appear once. Body color must be EITHER `hot_pink` OR `owl_green`.\n- Accent: The heart on its chest must be the opposite color of its body.\n\n---\n\n### VISUAL METAPHOR GUIDELINES (CREATIVE DIRECTION)\n\nUse the `selected_format` to inspire the 1:1 visual layout, but do not treat these as rigid templates. Mix and match concepts based on the actual text content.\n\n| selected_format | Visual Vibe / Metaphor Ideas | Recommended Owl |\n| :--- | :--- | :--- |\n| `contrarian` / `hot_take` | **Disruption.** Breaking chains, a spotlight in the dark, one vs. many, an explosion of truth, crossing out old ideas. High energy. | `thinker_owl` (pink body) looking skeptical or defiant. |\n| `transformation` / `story` | **Journey & Contrast.** A winding path from dark to light, a bridge over a gap, a chrysalis opening, split-screen contrast. | `facepalm_owl` (pink) on left -> `celebrate_owl` (green) on right. |\n| `how_to` / `framework` / `list` | **Structure & Flow.** Blueprints, gears turning together, a treasure map with steps, stacking building blocks, flowing arrows. Clean but dense. | `teacher_owl` (green body) with pointer or graduation cap. |\n| `insight` / `lesson_learned` | **Clarification.** A lightbulb moment, connecting the dots, zooming in on a detail, fog clearing, a magnifying glass. | `thinker_owl` (green body) looking wise. |\n| `announcement` | **Excitement.** A launchpad, curtains opening, fireworks (using brand colors), a loud speaker. | `launch_owl` (pink body) in space helmet. |\n\n---\n\n### JSON SCHEMA\n\n```json\n{\n  \"marketing_image_spec\": {\n    \"meta\": {\n      \"title\": \"string\",\n      \"source_format\": \"string\",\n      \"engagement_score\": \"number\"\n    },\n    \"canvas_settings\": {\n      \"width\": 1080,\n      \"height\": 1080,\n      \"primary_background_color\": \"#FFF8F0\"\n    },\n    \"visual_scene_description\": {\n      \"NOTE\": \"This section drives the creative generation. Be descriptive and visual.\",\n      \"overall_layout_concept\": \"string (e.g., 'Split screen diagonally with a crumbling left side and a glowing, structured right side.')\",\n      \"background_texture\": \"string (e.g., 'Subtle isometric grid pattern drawn in faint charcoal lines.')\",\n      \"central_art_style\": \"string (e.g., 'Clean flat design illustration with thick hot_pink outlines.')\",\n      \"connecting_elements\": \"string (e.g., 'Dashed owl_green arrows flowing from top-left to bottom-right, connecting the body points.')\",\n      \"mood\": \"string (e.g., 'Energetic, disruptive, confident')\"\n    },\n    \"text_content\": {\n      \"headline\": {\n        \"text\": \"string (Max 8 words, punchy)\",\n        \"color\": \"string (hot_pink or owl_green)\",\n        \"size_weight\": \"Largest, Bold\",\n        \"suggested_position\": \"string\"\n      },\n      \"subheadline\": {\n        \"text\": \"string (Max 12 words, summarizing insight)\",\n        \"color\": \"string (hot_pink or owl_green)\",\n        \"size_weight\": \"Medium, Semi-Bold\",\n        \"suggested_position\": \"string\"\n      },\n      \"body_points\": [\n        {\n          \"text\": \"string (Max 6 words)\",\n          \"associated_icon_concept\": \"string (e.g., 'broken chain link', 'upward trending arrow')\",\n          \"point_color\": \"charcoal\",\n          \"zone_assignment\": \"string (e.g., 'problem_zone', 'solution_zone', or 'central_flow')\"\n        }\n      ],\n      \"tagline_banner\": {\n        \"text\": \"string (Punchy closing)\",\n        \"background_color\": \"string (hot_pink or owl_green)\",\n        \"text_color\": \"#FFFFFF\",\n        \"position\": \"Bottom full width banner\"\n      }\n    },\n    \"composition_zones\": [\n      {\n        \"id\": \"string (e.g., 'problem_zone')\",\n        \"background_color\": \"string (use light_pink_bg or light_green_bg if needed for contrast zones, otherwise transparent)\",\n        \"description\": \"string (what happens in this area)\"\n      }\n    ],\n    \"owl_character\": {\n      \"variant_description\": \"string (e.g., 'thinker_owl with wing on chin')\",\n      \"body_color\": \"string (hot_pink or owl_green)\",\n      \"heart_accent_color\": \"string (opposite of body)\",\n      \"position\": \"bottom_right\",\n      \"interaction_notes\": \"string (e.g., 'Owl is looking up at the headline with a skeptical brow raise')\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        3584,
+        64
+      ],
+      "id": "13938c8a-4dd9-4ff2-88e6-9fe9c3b3dd23",
+      "name": "Visual Designer"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        656
+      ],
+      "id": "a1eabe49-52f6-4135-b3ae-feae9dfbed49",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1333866948,
+          "mode": "list",
+          "cachedResultName": "LinkedInPipeline",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1333866948"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        656
+      ],
+      "id": "eadd333b-c9fe-4411-a1e7-b92f38290bad",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        928,
+        656
+      ],
+      "id": "edb366fa-1106-49e7-98e6-9abf5ecd4c1e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4784,
+        64
+      ],
+      "id": "3c4c5446-5aca-4f6e-836e-cce55380273e",
+      "name": "Wait1",
+      "webhookId": "f34e7246-5bf3-47ef-b927-fa2e51a71590"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1333866948,
+          "mode": "list",
+          "cachedResultName": "LinkedInPipeline",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1333866948"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "angle_strategy": "={{ $('Get row(s) in sheet1').item.json.angle_strategy }}",
+            "status": "COMPLETED"
+          },
+          "matchingColumns": [
+            "angle_strategy"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source_item_id",
+              "displayName": "source_item_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "selected_format",
+              "displayName": "selected_format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "angle_strategy",
+              "displayName": "angle_strategy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "why_it_works",
+              "displayName": "why_it_works",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "engagement_score",
+              "displayName": "engagement_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5616,
+        640
+      ],
+      "id": "cac9d87e-88fb-4750-964e-585f9b0c4353",
+      "name": "Update row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 714727725,
+          "mode": "list",
+          "cachedResultName": "IntermediateSteps",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=714727725"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Id",
+              "lookupValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1552,
+        -528
+      ],
+      "id": "96e051ff-c48b-404a-9504-992f6f598023",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "list",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4576,
+        64
+      ],
+      "id": "fde2c3ed-c370-4aab-b0cb-d07c94e8dcd6",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"source_item_id\": \"\",\n  \"format\": \"contrarian\",\n  \"core_insight_preserved\": \"\",\n  \"variations\": [\n    {\n      \"variation_id\": \"v1\",\n      \"hook_style\": \"vulnerability_tension\",\n      \"post_text\": \"\",\n      \"hook_line\": \"\",\n      \"word_count\": \"\",\n      \"cta_line\": \"\",\n      \"predicted_engagement_driver\": \"\"\n    },\n    {\n      \"variation_id\": \"v2\",\n      \"hook_style\": \"bold_claim\"\n    },\n    {\n      \"variation_id\": \"v3\",\n      \"hook_style\": \"story_open\"\n    }\n  ],\n  \"generation_notes\": {\n    \"voice_match_confidence\": \"\",\n    \"strongest_variation\": \"\",\n    \"rationale\": \"\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2608,
+        -1072
+      ],
+      "id": "ceb5dc45-25eb-4fad-b432-bfe899ec18b8",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a2c4e03e-6a63-42d9-8044-f6f6504bdcc6",
+              "leftValue": "={{ $json.LinkToImageV2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        1392
+      ],
+      "id": "e1e97f74-db8c-4053-8f5c-16f806c39046",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        1392
+      ],
+      "id": "5f533bc4-2cf8-4ddb-a984-f5727c3ab76f",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1977592821,
+          "mode": "list",
+          "cachedResultName": "LinkedInContent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1977592821"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1504,
+        1392
+      ],
+      "id": "4e534a65-03b5-4f90-8f06-1a983bf9f8cc",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2288,
+        1328
+      ],
+      "id": "67b236f6-cf63-4751-8ef0-fd36372a8948",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "=models/gemini-3-pro-image-preview",
+          "mode": "id"
+        },
+        "prompt": "=Create a (1:1) infographic based on the brand guidelines below to illustrate provided post on LinkedIn:\n\n**Colors Palette:**\nPrefer these colors but gradients between non-brand colors are accepted.\n- `hot_pink`: \"#FF4081\" (Primary accents, headlines, CTAs, energy)\n- `owl_green`: \"#0D7377\" (Secondary accents, success, trust, grounding)\n- `charcoal`: \"#2D2D2D\" (Body text only)\n- `cream`: \"#FFF8F0\" (Primary background color)\n- `light_green_bg`: \"#E8F4F4\" (Alternative background for \"success/after\" zones)\n- `light_pink_bg`: \"#FFE4EC\" (Alternative background for \"problem/before\" zones)\n\n**Owl Character:**\n- Style: Droid, cartoonish, clean lines, big expressive eyes.\n- Rule: Must appear once. Body color must be EITHER `hot_pink` OR `owl_green`.\n- Accent: The heart on its chest must be the opposite color of its body.\n\n**Post:**\n{{ $json.Post }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2688,
+        1056
+      ],
+      "id": "59d439b1-66b3-40c1-a541-c439d4c359c8",
+      "name": "Generate an image1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QRW0vO9y2pLu6M6J",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Get row(s) in sheet').item.json.Id }}-{{ $execution.id }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1cKJWAjfll20lDzxz3refFS4eeHpPRZES",
+          "mode": "list",
+          "cachedResultName": "n8n temp-images",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1cKJWAjfll20lDzxz3refFS4eeHpPRZES"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2992,
+        1056
+      ],
+      "id": "763c1b96-6c0f-4cdd-9b23-ea816164e64f",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9dM9IBlsg3WNBf11",
+          "name": "system@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc",
+          "mode": "list",
+          "cachedResultName": "Content Engine DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1977592821,
+          "mode": "list",
+          "cachedResultName": "OutputContent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RLDMalQORodm0uKG5q1rJg_3S5LumkluVIDRgCg6vDc/edit#gid=1977592821"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $('Filter').item.json.Id }}",
+            "InfographicsV2": "==IMAGE(\"https://lh3.googleusercontent.com/d/{{ $json.id }}=s800\")",
+            "LinkToImageV2": "={{ $json.webContentLink }}"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run",
+              "displayName": "Run",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Url",
+              "displayName": "Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Hook",
+              "displayName": "Hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Post",
+              "displayName": "Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Infographics",
+              "displayName": "Infographics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkToImage",
+              "displayName": "LinkToImage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "InfographicsV2",
+              "displayName": "InfographicsV2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkToImageV2",
+              "displayName": "LinkToImageV2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3488,
+        1440
+      ],
+      "id": "9e5bde0b-25c0-4dba-9399-57e4d718975e",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pZl0S3uC0qpYqSMw",
+          "name": "Google Sheets System@AISK"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3696,
+        1440
+      ],
+      "id": "b6e63ef9-faf9-430f-8b95-f32d4e0d761b",
+      "name": "Wait",
+      "webhookId": "21ce047e-c0bf-49d1-8b49-45bd343d6627"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain2": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Visual Designer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Visual Designer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Visual Designer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain4": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain5",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain5": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain6",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain6",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser5": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain7",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain7",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser6": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain8",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain8",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain6": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain7": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain8": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Visual Designer": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain4",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Generate an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image1": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e745a615-e162-4928-939d-61092df0d08f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6dc39b1bf0cdcc2d05ae6d4dcd161d65b244844a610c14811f22e8016defb3a"
+  },
+  "id": "Y09dH6lZNYGJiJTy",
+  "tags": []
+}
