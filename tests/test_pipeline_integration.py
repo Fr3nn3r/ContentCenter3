@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from content_engine.pipeline import ContentEnginePipeline
@@ -13,7 +13,7 @@ class DummyUsage:
 
 @dataclass
 class DummyResponse:
-    usage: DummyUsage = DummyUsage()
+    usage: DummyUsage = field(default_factory=DummyUsage)
 
 
 class FakeOpenAIClient:

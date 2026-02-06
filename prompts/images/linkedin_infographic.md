@@ -1,9 +1,9 @@
 ---
 name: linkedin_infographic
-model: gpt-image-1.5
-image_size: 1024x1024
+model: gemini-3-pro-image-preview
+aspect_ratio: "1:1"
 description: Generate a LinkedIn infographic image for a post
-version: 1.0.0
+version: 2.0.0
 ---
 system:
 You are a visual designer creating a clean, high-contrast infographic for LinkedIn.

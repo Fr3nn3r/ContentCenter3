@@ -2,7 +2,7 @@
 name: linkedin_creator_this_vs_that
 model: gpt-5
 temperature: 0.7
-max_tokens: 4096
+max_tokens: 16384
 schema_ref: LinkedInCreatorThisVsThat
 description: LinkedIn creator for this_vs_that format
 version: 1.0.0

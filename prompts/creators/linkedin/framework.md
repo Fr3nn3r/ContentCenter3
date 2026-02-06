@@ -2,7 +2,7 @@
 name: linkedin_creator_framework
 model: gpt-5
 temperature: 0.7
-max_tokens: 4096
+max_tokens: 16384
 schema_ref: LinkedInCreatorFramework
 description: LinkedIn creator for framework format
 version: 1.0.0

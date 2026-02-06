@@ -2,7 +2,7 @@
 name: linkedin_creator_observation
 model: gpt-5
 temperature: 0.7
-max_tokens: 4096
+max_tokens: 16384
 schema_ref: LinkedInCreatorObservation
 description: LinkedIn creator for observation format
 version: 1.0.0

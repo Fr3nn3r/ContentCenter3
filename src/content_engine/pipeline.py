@@ -13,6 +13,7 @@ from content_engine.io.youtube import fetch_transcript
 from content_engine.utils.files import write_json, write_text
 from content_engine.utils.ids import batch_id, source_id_from_text, source_id_from_url
 from content_engine.utils.jsonl_logger import JsonlLogger
+from content_engine.utils.gemini_client import GeminiClient
 from content_engine.utils.openai_client import OpenAIClient
 from content_engine.utils.paths import data_dir, logs_dir
 from content_engine.utils.schema_loader import load_schema
@@ -25,9 +26,14 @@ class PipelineError(RuntimeError):
 
 
 class ContentEnginePipeline:
-    def __init__(self, openai_client: OpenAIClient | None = None):
+    def __init__(
+        self,
+        openai_client: OpenAIClient | None = None,
+        gemini_client: GeminiClient | None = None,
+    ):
         load_dotenv()
         self.openai = openai_client or OpenAIClient()
+        self._gemini: GeminiClient | None = gemini_client
 
     def run_youtube(self, url: str, platform: str = "linkedin") -> str:
         b_id = batch_id()
@@ -475,6 +481,10 @@ class ContentEnginePipeline:
         return creations
 
     def _generate_images(self, creations: list[dict[str, Any]], source_id: str, batch_id: str) -> None:
+        # Lazy-initialize Gemini client when needed
+        if self._gemini is None:
+            self._gemini = GeminiClient()
+
         for idx, creation in enumerate(creations):
             post_text = _select_post_text(creation)
             if not post_text:
@@ -483,15 +493,15 @@ class ContentEnginePipeline:
                 "images/linkedin_infographic",
                 post_text=post_text,
             )
-            image_bytes, raw = self.openai.generate_image(
-                model=prompt.config["model"],
+            image_bytes, raw = self._gemini.generate_image(
+                model=prompt.config.get("model", "gemini-3-pro-image-preview"),
                 prompt=_messages_to_prompt(prompt.messages),
-                size=prompt.config.get("image_size", "1024x1024"),
+                aspect_ratio=prompt.config.get("aspect_ratio", "1:1"),
             )
             out_path = data_dir() / "images" / f"{source_id}_{idx+1}.png"
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_bytes(image_bytes)
-            _log_openai_call(batch_id, source_id, "image_generate", prompt, raw, output_path=str(out_path))
+            _log_gemini_call(batch_id, source_id, "image_generate", prompt, raw, output_path=str(out_path))
 
 
 def _ensure_json(result: Any) -> dict[str, Any]:
@@ -586,6 +596,31 @@ def _log_openai_call(
             "schema_name": prompt.config.get("schema_ref"),
             "token_usage": getattr(usage, "total_tokens", None) if usage else None,
             "cost_usd": None,
+            "output_path": output_path,
+        }
+    )
+
+
+def _log_gemini_call(
+    batch_id: str,
+    source_id: str,
+    step: str,
+    prompt: Any,
+    response: dict[str, Any],
+    output_path: str | None = None,
+) -> None:
+    log = JsonlLogger(logs_dir() / f"{batch_id}.jsonl")
+    log.log(
+        {
+            "batch_id": batch_id,
+            "source_id": source_id,
+            "step": step,
+            "status": "completed",
+            "model": response.get("model"),
+            "prompt_name": prompt.config.get("name"),
+            "prompt_version": prompt.config.get("version"),
+            "aspect_ratio": response.get("aspect_ratio"),
+            "response_text": response.get("response_text"),
             "output_path": output_path,
         }
     )

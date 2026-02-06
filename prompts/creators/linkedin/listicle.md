@@ -2,7 +2,7 @@
 name: linkedin_creator_listicle
 model: gpt-5
 temperature: 0.7
-max_tokens: 4096
+max_tokens: 16384
 schema_ref: LinkedInCreatorListicle
 description: LinkedIn creator for listicle format
 version: 1.0.0
