@@ -31,3 +31,6 @@ Thumbs.db
 
 # Local Python path hook
 sitecustomize.py
+
+# Claude Code local settings
+.claude/
