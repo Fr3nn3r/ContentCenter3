@@ -187,6 +187,80 @@ Requires a `.env` file (not in git) with:
 - `RAPIDAPI_KEY` — YouTube transcript fetching
 - `ENABLE_IMAGE_GENERATION=1` — (optional) enable DALL-E image generation
 
+## Google API Integration
+
+OAuth 2.0 (installed/desktop app) credentials are set up with the following capabilities:
+
+### Credentials
+- **Client secret**: `credentials/client_secret_666856196410-e910km6nl6i9tdcuisr6bifirl11hcnn.apps.googleusercontent.com.json`
+- **Authorized user token**: `credentials/authorized_user.json` (auto-refreshes, no browser needed)
+- **Project**: `agentic-integrations`
+
+### Granted Scopes
+- `https://www.googleapis.com/auth/spreadsheets` — read/write Google Sheets
+- `https://www.googleapis.com/auth/drive` — list/access files in Google Drive
+- `https://www.googleapis.com/auth/gmail.send` — send emails via Gmail
+- `https://www.googleapis.com/auth/gmail.compose` — create/update drafts, send drafts
+- `https://www.googleapis.com/auth/gmail.readonly` — read emails and labels
+
+### Google Sheets (via gspread)
+```python
+import gspread
+
+gc = gspread.oauth(
+    credentials_filename="credentials/client_secret_666856196410-e910km6nl6i9tdcuisr6bifirl11hcnn.apps.googleusercontent.com.json",
+    authorized_user_filename="credentials/authorized_user.json",
+    scopes=["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/gmail.send"],
+)
+
+# Read: gc.open("Sheet Name").sheet1.get_all_records()
+# Write: gc.open("Sheet Name").sheet1.update_cell(row, col, value)
+# Append: gc.open("Sheet Name").sheet1.append_row([...])
+```
+
+### Gmail Send (via google-api-python-client)
+```python
+from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
+from googleapiclient.discovery import build
+import json, base64
+from email.mime.text import MIMEText
+
+with open("credentials/authorized_user.json") as f:
+    data = json.load(f)
+
+creds = Credentials(
+    token=None,
+    refresh_token=data["refresh_token"],
+    token_uri=data["token_uri"],
+    client_id=data["client_id"],
+    client_secret=data["client_secret"],
+    scopes=data["scopes"],
+)
+creds.refresh(Request())
+
+gmail = build("gmail", "v1", credentials=creds)
+
+msg = MIMEText("Email body here")
+msg["to"] = "recipient@example.com"
+msg["subject"] = "Subject line"
+raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
+gmail.users().messages().send(userId="me", body={"raw": raw}).execute()
+```
+
+### Dependencies
+- `gspread` — Google Sheets client
+- `google-api-python-client` — Gmail and other Google APIs
+- `google-auth-oauthlib` — OAuth flow (already installed as gspread dependency)
+
+### Re-authentication
+If the token expires or new scopes are needed, delete `credentials/authorized_user.json` and run `python google_auth.py`. This opens a browser for consent.
+
+### Important
+- `credentials/` is in `.gitignore` — never commit secrets
+- The `gmail.send` scope only allows sending, not reading emails
+- Always confirm with the user before sending emails on their behalf
+
 ## How to Run
 
 REPL-based CLI:
@@ -301,10 +375,11 @@ logs/
 
 ## Security Rules
 
-- **Never log secrets** (`RAPIDAPI_KEY`, `OPENAI_API_KEY`)
+- **Never log secrets** (`RAPIDAPI_KEY`, `OPENAI_API_KEY`, Google OAuth tokens)
 - Secrets loaded via `python-dotenv`; `.env` is in `.gitignore`
-- **No network access** beyond RapidAPI (transcripts) and OpenAI (LLM/images)
-- **No external storage** (no databases, no Google Sheets) in v0
+- `credentials/` is in `.gitignore` — never commit OAuth tokens or client secrets
+- **Allowed network access**: RapidAPI (transcripts), OpenAI (LLM/images), Gemini (image generation), Google APIs (Sheets, Drive, Gmail)
+- **Always confirm with the user before sending emails** via Gmail API
 
 ## Planning
 
@@ -323,7 +398,7 @@ When entering plan mode, save the plan file to `plans/` (e.g., `plans/plan-<feat
 - **Rule of 3:** Don't create an abstraction until you have 3 real uses.
 - **Interfaces only at seams:** external systems (OpenAI, RapidAPI), storage, or heavy test pain.
 - **Prefer functions over class hierarchies.**
-- **No external storage, no databases, no deployment** in v0.
+- **No databases, no deployment** in v0. Google Sheets/Drive allowed for content workflows.
 - **No future-proofing** unless a real upcoming requirement is documented.
 
 ---
@@ -399,9 +474,14 @@ ContentCenter3/
 │   ├── generate_audit_visuals.py     # Audit visual images
 │   └── debug_gemini.py               # Gemini API debugging
 │
+├── credentials/                      # OAuth tokens (gitignored)
+│   ├── client_secret_*.json          # Google OAuth client secret
+│   └── authorized_user.json          # Auto-refreshing user token
+│
 ├── scratch/                          # Scratch work, experiments
 ├── plans/                            # Implementation plans
 │
+├── google_auth.py                    # One-time OAuth setup script
 ├── CLAUDE.md                         # This file
 ├── AGENTS.md                         # Agent guardrails
 ├── README.md                         # Project readme
@@ -436,3 +516,5 @@ content/linkedin/post-XX-<slug>/
 | Image generation scripts | `scripts/generate_visuals*.py` |
 | Engine prompts | `prompts/` |
 | Engine schemas | `schemas/` |
+| Google OAuth credentials | `credentials/` |
+| Google OAuth setup script | `google_auth.py` |

@@ -1,0 +1,157 @@
+% True Aim AG — Blog Post PDF Template (reusable)
+%
+% Usage with pandoc (run from project root):
+%
+%   pandoc content/blog/<slug>/post.md \
+%     -o content/blog/<slug>/post.pdf \
+%     --pdf-engine=xelatex \
+%     --template=templates/blog-post.tex \
+%     --lua-filter=templates/strip-title.lua \
+%     --metadata title="Post Title" \
+%     --metadata subtitle="Optional Subtitle" \
+%     --metadata author="Frederic Brunner" \
+%     --metadata role="Co-Founder & CTO, True Aim AG" \
+%     --metadata date="February 2026"
+%
+% Notes:
+%   - Use --metadata (not -V) so pandoc auto-escapes LaTeX special chars (& % etc.)
+%   - The Lua filter strips the first H1 to avoid duplicating the title page heading
+%   - subtitle, role, and date are optional; title and author are required
+%   - Requires: xelatex, Segoe UI font, TinyTeX packages (parskip, titlesec, etc.)
+%
+\documentclass[11pt, a4paper]{article}
+
+% ── Geometry ──
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.8cm]{geometry}
+
+% ── Fonts ──
+\usepackage{fontspec}
+\setmainfont{Segoe UI}
+\setsansfont{Segoe UI}
+\setmonofont{Consolas}
+
+% ── Colors (True Aim brand) ──
+\usepackage{xcolor}
+\definecolor{hotpink}{HTML}{FF4081}
+\definecolor{owlgreen}{HTML}{0D7377}
+\definecolor{charcoal}{HTML}{2D2D2D}
+\definecolor{cream}{HTML}{FFF8F0}
+\definecolor{lightgreenbg}{HTML}{E8F4F4}
+\definecolor{lightpinkbg}{HTML}{FFE4EC}
+\definecolor{rulegray}{HTML}{CCCCCC}
+
+% ── Base text color ──
+\color{charcoal}
+
+% ── Section styling ──
+\usepackage{titlesec}
+
+% H1 — hot pink, large, bold
+\titleformat{\section}
+  {\fontsize{22}{26}\bfseries\sffamily\color{hotpink}}
+  {}{0em}{}
+\titlespacing*{\section}{0pt}{24pt}{12pt}
+
+% H2 — owl green, medium
+\titleformat{\subsection}
+  {\fontsize{15}{19}\bfseries\sffamily\color{owlgreen}}
+  {}{0em}{}
+\titlespacing*{\subsection}{0pt}{20pt}{8pt}
+
+% H3 — charcoal, smaller
+\titleformat{\subsubsection}
+  {\fontsize{12}{15}\bfseries\sffamily\color{charcoal}}
+  {}{0em}{}
+\titlespacing*{\subsubsection}{0pt}{14pt}{6pt}
+
+% ── Paragraph spacing ──
+\usepackage{parskip}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+% ── Line spacing ──
+\usepackage{setspace}
+\setstretch{1.25}
+
+% ── Hyperlinks ──
+% Set PDF metadata after begin document to avoid escaping issues
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=owlgreen,
+  urlcolor=owlgreen
+}
+\AtBeginDocument{%
+  \hypersetup{%
+    pdfauthor={$if(author)$$author$$else$True Aim AG$endif$}%
+  }%
+}
+
+% ── Lists ──
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=0.3em, parsep=0em}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=0.3em, parsep=0em}
+
+% ── Tables ──
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+
+% ── Header/Footer ──
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{owlgreen}\textsf{True Aim AG}}
+\fancyfoot[C]{\small\color{charcoal}\textsf{\thepage}}
+\fancyfoot[R]{\small\color{owlgreen}\textsf{trueaim.ch}}
+
+% ── Tight list support for pandoc ──
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% ── CSL refs support ──
+$if(csl-refs)$
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newenvironment{CSLReferences}[2]{}{}
+$endif$
+
+\begin{document}
+
+% ── Title page ──
+\begin{titlepage}
+  \thispagestyle{empty}
+  \vspace*{3cm}
+  {\fontsize{28}{34}\selectfont\bfseries\sffamily\color{hotpink}%
+    $title$\par}
+  $if(subtitle)$
+  \vspace{0.6cm}
+  {\fontsize{18}{22}\selectfont\sffamily\color{owlgreen}%
+    $subtitle$\par}
+  $endif$
+  \vspace{1.5cm}
+  $if(author)$
+  {\normalsize\sffamily\color{charcoal}%
+    $author$\par}
+  \vspace{0.3cm}
+  $endif$
+  $if(role)$
+  {\small\sffamily\color{charcoal}%
+    $role$\par}
+  \vspace{0.3cm}
+  $endif$
+  $if(date)$
+  {\small\sffamily\color{charcoal}%
+    $date$\par}
+  $endif$
+  \vspace{3cm}
+  {\color{rulegray}\hrule height 0.5pt\par}
+  \vspace{0.5cm}
+  {\small\sffamily\color{owlgreen}%
+    True Aim AG \textperiodcentered{} Zurich, Switzerland \textperiodcentered{} trueaim.ch\par}
+\end{titlepage}
+
+$body$
+
+\end{document}
